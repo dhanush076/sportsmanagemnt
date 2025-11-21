@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournaments - Sports Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1f2937;
+      --light: #f8fafc;
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0 20px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 14px 25px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .sidebar li:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding-left: 30px;
+    }
+
+    .sidebar li.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-left: 4px solid white;
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Main Content Styles */
+    main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 25px;
+      font-size: 2rem;
+    }
+
+    h2 {
+      color: var(--dark);
+      margin: 30px 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray-light);
+    }
+
+    /* Search and Filters */
+    .search-container {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 300px;
+      padding: 12px 15px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .filter-select {
+      padding: 12px 15px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      background: white;
+      min-width: 150px;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .tournament-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-left: 4px solid var(--primary);
+    }
+
+    .tournament-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .tournament-card h3 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      font-size: 1.3rem;
+    }
+
+    .tournament-card p {
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+
+    .tournament-card .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .tournament-card .info-label {
+      font-weight: 600;
+      color: var(--gray);
+    }
+
+    /* Status Badges */
+    .status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+
+    .status-active {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-upcoming {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+
+    .status-completed {
+      background-color: #e5e7eb;
+      color: #6b7280;
+    }
+
+    .status-full {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .btn:disabled {
+      background-color: var(--gray-light);
+      color: var(--gray);
+      cursor: not-allowed;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 600px;
+      max-width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .form-buttons .btn {
+      flex: 1;
+    }
+
+    /* Registration Details */
+    .registration-info {
+      background: var(--light);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .registration-info h4 {
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    /* Player Forms */
+    .players-section {
+      margin-top: 20px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      padding: 15px;
+      background: var(--light);
+    }
+
+    .player-form {
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      border: 1px solid var(--gray-light);
+      transition: border-color 0.3s;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .player-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .remove-player {
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-player-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Player count and validation */
+    .player-count {
+      font-size: 0.9rem;
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
+    
+    .player-count.warning {
+      color: var(--danger);
+      font-weight: 600;
+    }
+    
+    .player-count.success {
+      color: var(--success);
+      font-weight: 600;
+    }
+    
+    .validation-message {
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+    
+    .validation-message.error {
+      color: var(--danger);
+      display: block;
+    }
+    
+    .validation-message.success {
+      color: var(--success);
+      display: block;
+    }
+
+    /* No Tournaments Message */
+    .no-tournaments {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray);
+    }
+
+    .no-tournaments h3 {
+      margin-bottom: 10px;
+      color: var(--dark);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .sidebar ul {
+        display: flex;
+        overflow-x: auto;
+        padding: 0 10px;
+      }
+      
+      .sidebar li {
+        white-space: nowrap;
+        margin: 0 5px;
+        border-radius: 8px;
+      }
+      
+      main {
+        padding: 20px;
+      }
+      
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .search-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .search-box, .filter-select {
+        width: 100%;
+      }
+      
+      .card-actions {
+        flex-direction: column;
+      }
+      
+      .player-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>🏆 Sports Management</h2>
+      <ul>
+        <li><a href="user_dashboard.html">🏠 Dashboard</a></li>
+        <li><a href="user_leaderboard.html">📊 Leaderboard</a></li>
+        <li class="active">🎯 Tournaments</li>
+        <li><a href="user_matches.html">⚽ Matches</a></li>
+        <li><a href="user_registrations.html">✅ My Registrations</a></li>
+        <li><a href="user_teams.html">👥 My Teams</a></li>
+        <li><a href="user_profile.html">👤 Profile</a></li>
+        <li><a href="user_feedback.html">💬 Feedback</a></li>
+        <li><a href="#" onclick="logout()">🚪 Logout</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+      <h1>🎯 Available Tournaments</h1>
+      
+      <!-- Search and Filters -->
+      <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search tournaments..." class="search-box">
+        <select id="sportFilter" class="filter-select">
+          <option value="all">All Sports</option>
+          <option value="Cricket">Cricket</option>
+          <option value="Football">Football</option>
+          <option value="Basketball">Basketball</option>
+          <option value="Tennis">Tennis</option>
+          <option value="Badminton">Badminton</option>
+        </select>
+        <select id="statusFilter" class="filter-select">
+          <option value="all">All Status</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+        <button class="btn btn-primary" onclick="clearFilters()">🔄 Clear Filters</button>
+      </div>
+
+      <!-- Tournaments Grid -->
+      <div class="cards-grid" id="tournamentsContainer">
+        <!-- Tournaments will be loaded here dynamically -->
+      </div>
+
+      <!-- No Tournaments Message -->
+      <div id="noTournaments" class="no-tournaments" style="display: none;">
+        <h3>No Tournaments Available</h3>
+        <p>There are no tournaments matching your criteria at the moment.</p>
+        <button class="btn btn-primary" onclick="clearFilters()" style="margin-top: 15px;">Show All Tournaments</button>
+      </div>
+
+      <!-- Joined Teams Section -->
+      <h2>📋 Your Registered Teams</h2>
+      <div id="joinedTeamsContainer">
+        <!-- Joined teams will be loaded here dynamically -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Tournament Details Modal -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tournament Details</h2>
+        <button class="modal-close" onclick="closeDetailsModal()">&times;</button>
+      </div>
+      <div id="modalContent">
+        <!-- Content will be loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration Modal -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Register for Tournament</h2>
+        <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+      </div>
+      <form id="registrationForm">
+        <input type="hidden" id="registerTournamentId">
+        
+        <div class="registration-info">
+          <h4 id="registerTournamentName"></h4>
+          <p id="registerTournamentDetails"></p>
+          <p id="teamSizeInfo" style="font-weight: 600; color: var(--primary); margin-top: 10px;"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="registerAs">Register As *</label>
+          <select id="registerAs" required onchange="handleRegistrationTypeChange()">
+            <option value="">Select registration type</option>
+            <option value="individual">Individual Player</option>
+            <option value="team">Team Captain</option>
+          </select>
+        </div>
+
+        <div id="teamNameGroup" class="form-group" style="display: none;">
+          <label for="teamName">Team Name *</label>
+          <input type="text" id="teamName" placeholder="Enter your team name">
+        </div>
+
+ 
+ 
+   <!-- Individual Player Section -->
+      <div id="individualPlayerSection" style="display: none;">
+        <div class="form-group">
+          <label for="playerName">Your Name *</label>
+          <input type="text" id="playerName" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label for="playerClass">Class *</label>
+          <input type="text" id="playerClass" placeholder="e.g., B.Tech, MCA">
+        </div>
+        <div class="form-group">
+          <label for="playerBranch">Branch *</label>
+          <input type="text" id="playerBranch" placeholder="e.g., Computer Science">
+        </div>
+        <div class="form-group">
+          <label for="playerYear">Year *</label>
+          <select id="playerYear">
+            <option value="3" selected>3rd Year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="playerRole">Your Role/Position *</label>
+          <input type="text" id="playerRole" placeholder="e.g., Batsman, Forward, Point Guard" value="Player">
+        </div>
+      </div>
+
+      <!-- Team Players Section -->
+      <div id="teamPlayersSection" class="players-section" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h4>Team Players</h4>
+          <div id="playerCount" class="player-count"></div>
+        </div>
+        <div id="playersList">
+          <!-- Player forms will be added here dynamically -->
+        </div>
+        <button type="button" class="btn btn-primary add-player-btn" onclick="addPlayerForm()" id="addPlayerBtn">
+          ➕ Add Player
+        </button>
+        <div id="teamValidation" class="validation-message"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="experience">Experience Level</label>
+        <select id="experience">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="professional">Professional</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="specialRequirements">Special Requirements</label>
+        <textarea id="specialRequirements" placeholder="Any special requirements or notes..."></textarea>
+      </div>
+
+      <div class="form-buttons">
+        <button type="submit" class="btn btn-success" id="submitBtn">✅ Register Now</button>
+        <button type="button" class="btn btn-danger" onclick="closeRegisterModal()">❌ Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+  <script>
+    // Data management
+    const dataKeys = {
+      TOURNAMENTS: 'tournaments',
+      USER_REGISTRATIONS: 'userRegistrations',
+      USER_TEAMS: 'userTeams',
+      CURRENT_USER: 'currentUser',
+      JOINED_TEAMS: 'joinedTeams'
+    };
+
+    let currentUser = null;
+    let currentTournament = null;
+    let tournaments = [];
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeData();
+      updateTournamentStatuses();
+      loadCurrentUser();
+      loadTournaments();
+      setupEventListeners();
+      renderJoinedTeams();
+    });
+
+    function initializeData() {
+      if (!localStorage.getItem(dataKeys.TOURNAMENTS)) {
+        localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(dataKeys.USER_REGISTRATIONS)) {
+        localStorage.setItem(dataKeys.USER_REGISTRATIONS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(dataKeys.JOINED_TEAMS)) {
+        localStorage.setItem(dataKeys.JOINED_TEAMS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(dataKeys.CURRENT_USER)) {
+        localStorage.setItem(dataKeys.CURRENT_USER, JSON.stringify({
+          id: 1,
+          name: "Player User",
+          email: "player@college.edu",
+          branch: "Computer Science",
+          year: "3",
+          class: "B.Tech",
+          phone: "+91 9876543210"
+        }));
+      }
+      
+      // Initialize sample data for testing
+      initializeSampleData();
+    }
+
+    function initializeSampleData() {
+      const existingTournaments = JSON.parse(localStorage.getItem(dataKeys.TOURNAMENTS)) || [];
+      if (existingTournaments.length === 0) {
+        const sampleTournaments = [
+          {
+            id: 1,
+            name: "College Cricket Premier League",
+            sport: "Cricket",
+            startDate: "2024-12-01",
+            endDate: "2024-12-15",
+            registrationDeadline: "2024-11-25",
+            maxTeams: 8,
+            teamSize: 11,
+            venue: "Main Cricket Ground",
+            hasFee: true,
+            entryFee: 500,
+            description: "Annual college cricket tournament with knockout format",
+            status: "upcoming",
+            registeredTeams: 3
+          },
+          {
+            id: 2,
+            name: "Inter-Branch Football Cup",
+            sport: "Football",
+            startDate: "2024-11-20",
+            endDate: "2024-12-05",
+            registrationDeadline: "2024-11-15",
+            maxTeams: 16,
+            teamSize: 7,
+            venue: "Football Stadium",
+            hasFee: false,
+            entryFee: 0,
+            description: "7-a-side football tournament between branches",
+            status: "upcoming",
+            registeredTeams: 12
+          }
+        ];
+        localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(sampleTournaments));
+      }
+    }
+
+    function loadCurrentUser() {
+      currentUser = JSON.parse(localStorage.getItem(dataKeys.CURRENT_USER)) || {
+        id: 1,
+        name: "Player User",
+        email: "player@college.edu",
+        branch: "Computer Science",
+        year: "3",
+        class: "B.Tech",
+        phone: "+91 9876543210"
+      };
+    }
+
+    function setupEventListeners() {
+      // Search and filter events
+      document.getElementById('searchInput').addEventListener('input', loadTournaments);
+      document.getElementById('sportFilter').addEventListener('change', loadTournaments);
+      document.getElementById('statusFilter').addEventListener('change', loadTournaments);
+
+      // Form submission
+      document.getElementById('registrationForm').addEventListener('submit', handleRegistration);
+    }
+
+    function loadTournaments() {
+      tournaments = JSON.parse(localStorage.getItem(dataKeys.TOURNAMENTS)) || [];
+      const container = document.getElementById('tournamentsContainer');
+      const noTournaments = document.getElementById('noTournaments');
+
+      // Get filters
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const sportFilter = document.getElementById('sportFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      // Filter tournaments
+      const filteredTournaments = tournaments.filter(tournament => {
+        const matchesSearch = tournament.name.toLowerCase().includes(searchTerm) ||
+                            tournament.sport.toLowerCase().includes(searchTerm) ||
+                            (tournament.description && tournament.description.toLowerCase().includes(searchTerm));
+        const matchesSport = sportFilter === 'all' || tournament.sport === sportFilter;
+        const matchesStatus = statusFilter === 'all' || tournament.status === statusFilter;
+        
+        return matchesSearch && matchesSport && matchesStatus;
+      });
+
+      if (filteredTournaments.length === 0) {
+        container.innerHTML = '';
+        noTournaments.style.display = 'block';
+        return;
+      }
+
+      noTournaments.style.display = 'none';
+      container.innerHTML = filteredTournaments.map(tournament => {
+        const isRegistered = checkIfRegistered(tournament.id);
+        const isFull = tournament.registeredTeams >= tournament.maxTeams;
+        const canRegister = !isRegistered && !isFull && tournament.status !== 'completed';
+        
+        return `
+          <div class="tournament-card">
+            <span class="status status-${tournament.status}">${tournament.status.toUpperCase()}</span>
+            ${isFull ? '<span class="status status-full">FULL</span>' : ''}
+            ${isRegistered ? '<span class="status status-active">REGISTERED</span>' : ''}
+            
+            <h3>${getSportEmoji(tournament.sport)} ${tournament.name}</h3>
+            
+            <div class="info-row">
+              <span class="info-label">Sport:</span>
+              <span>${tournament.sport}</span>
+            </div>
+            
+            <div class="info-row">
+              <span class="info-label">Dates:</span>
+              <span>${formatDate(tournament.startDate)} - ${formatDate(tournament.endDate)}</span>
+            </div>
+            
+            <div class="info-row">
+              <span class="info-label">Venue:</span>
+              <span>${tournament.venue}</span>
+            </div>
+            
+            <div class="info-row">
+              <span class="info-label">Teams:</span>
+              <span>${tournament.registeredTeams || 0}/${tournament.maxTeams}</span>
+            </div>
+            
+            ${tournament.teamSize ? `
+            <div class="info-row">
+              <span class="info-label">Team Size:</span>
+              <span>${tournament.teamSize} players</span>
+            </div>
+            ` : ''}
+            
+            <div class="info-row">
+              <span class="info-label">Entry Fee:</span>
+              <span>${tournament.hasFee ? `₹${tournament.entryFee}` : 'Free'}</span>
+            </div>
+            
+            ${tournament.registrationDeadline ? `
+            <div class="info-row">
+              <span class="info-label">Register By:</span>
+              <span>${formatDate(tournament.registrationDeadline)}</span>
+            </div>
+            ` : ''}
+            
+            ${tournament.description ? `
+            <p style="margin-top: 10px; font-style: italic;">${tournament.description}</p>
+            ` : ''}
+            
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="viewTournamentDetails(${tournament.id})">
+                👁️ View Details
+              </button>
+              
+              ${canRegister ? `
+                <button class="btn btn-success" onclick="openRegisterModal(${tournament.id})">
+                  ✅ Register
+                </button>
+              ` : `
+                <button class="btn" disabled>
+                  ${isRegistered ? 'Already Registered' : isFull ? 'Tournament Full' : 'Registration Closed'}
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkIfRegistered(tournamentId) {
+      const registrations = JSON.parse(localStorage.getItem(dataKeys.USER_REGISTRATIONS)) || [];
+      const joinedTeams = JSON.parse(localStorage.getItem(dataKeys.JOINED_TEAMS)) || [];
+      
+      const tournament = tournaments.find(t => t.id === tournamentId);
+      if (!tournament) return false;
+      
+      // Check in registrations
+      const userRegistration = registrations.find(reg => 
+        reg.tournamentId === tournamentId && reg.userId === currentUser.id
+      );
+      
+      // Check in joined teams
+      const userInTeam = joinedTeams.some(team => 
+        team.tournament === tournament.name && 
+        team.players.some(player => player.name === currentUser.name)
+      );
+      
+      return userRegistration || userInTeam;
+    }
+
+    function viewTournamentDetails(tournamentId) {
+      const tournament = tournaments.find(t => t.id === tournamentId);
+      
+      if (!tournament) return;
+
+      const isRegistered = checkIfRegistered(tournamentId);
+      
+      document.getElementById('modalTitle').textContent = tournament.name;
+      document.getElementById('modalContent').innerHTML = `
+        <div class="tournament-card" style="box-shadow: none; border: 1px solid var(--gray-light);">
+          <div class="info-row">
+            <span class="info-label">Sport:</span>
+            <span>${tournament.sport}</span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Tournament Dates:</span>
+            <span>${formatDate(tournament.startDate)} - ${formatDate(tournament.endDate)}</span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Registration Deadline:</span>
+            <span>${formatDate(tournament.registrationDeadline)}</span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Venue:</span>
+            <span>${tournament.venue}</span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Max Teams:</span>
+            <span>${tournament.maxTeams}</span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Current Registrations:</span>
+            <span>${tournament.registeredTeams || 0}</span>
+          </div>
+          
+          ${tournament.teamSize ? `
+          <div class="info-row">
+            <span class="info-label">Team Size:</span>
+            <span>${tournament.teamSize} players</span>
+          </div>
+          ` : ''}
+          
+          <div class="info-row">
+            <span class="info-label">Entry Fee:</span>
+            <span>${tournament.hasFee ? `₹${tournament.entryFee}` : 'Free'}</span>
+          </div>
+        </div>
+
+        ${tournament.description ? `
+        <div style="margin-top: 20px;">
+          <h4>Description</h4>
+          <p>${tournament.description}</p>
+        </div>
+        ` : ''}
+
+        <div class="form-buttons" style="margin-top: 25px;">
+          ${!isRegistered && tournament.registeredTeams < tournament.maxTeams && tournament.status !== 'completed' ? `
+            <button class="btn btn-success" onclick="openRegisterModal(${tournament.id})">
+              ✅ Register Now
+            </button>
+          ` : ''}
+          <button class="btn btn-primary" onclick="closeDetailsModal()">
+            Close
+          </button>
+        </div>
+      `;
+
+      document.getElementById('detailsModal').style.display = 'flex';
+    }
+
+    function openRegisterModal(tournamentId) {
+      const tournament = tournaments.find(t => t.id === tournamentId);
+      
+      if (!tournament) return;
+
+      currentTournament = tournament;
+      
+      document.getElementById('registerTournamentId').value = tournamentId;
+      document.getElementById('registerTournamentName').textContent = tournament.name;
+      document.getElementById('registerTournamentDetails').textContent = 
+        `${tournament.sport} • ${formatDate(tournament.startDate)} - ${formatDate(tournament.endDate)} • ${tournament.venue}`;
+      
+      // Show team size info
+      if (tournament.teamSize) {
+        document.getElementById('teamSizeInfo').textContent = `Team Size: Exactly ${tournament.teamSize} players required`;
+      } else {
+        document.getElementById('teamSizeInfo').textContent = 'Team Size: Not specified';
+      }
+
+      // Reset form
+      document.getElementById('registrationForm').reset();
+      document.getElementById('playersList').innerHTML = '';
+      document.getElementById('teamNameGroup').style.display = 'none';
+      document.getElementById('individualPlayerSection').style.display = 'none';
+      document.getElementById('teamPlayersSection').style.display = 'none';
+      document.getElementById('teamValidation').className = 'validation-message';
+      document.getElementById('teamValidation').textContent = '';
+
+      document.getElementById('registerModal').style.display = 'flex';
+    }
+
+    function handleRegistrationTypeChange() {
+      const registerAs = document.getElementById('registerAs').value;
+      
+      // Hide all sections first
+      document.getElementById('teamNameGroup').style.display = 'none';
+      document.getElementById('individualPlayerSection').style.display = 'none';
+      document.getElementById('teamPlayersSection').style.display = 'none';
+      
+      // Clear players list and validation
+      document.getElementById('playersList').innerHTML = '';
+      document.getElementById('teamValidation').className = 'validation-message';
+      document.getElementById('teamValidation').textContent = '';
+      
+      if (registerAs === 'individual') {
+        document.getElementById('individualPlayerSection').style.display = 'block';
+        // Auto-fill current user data
+        document.getElementById('playerName').value = currentUser.name;
+        document.getElementById('playerClass').value = currentUser.class || '';
+        document.getElementById('playerBranch').value = currentUser.branch;
+        document.getElementById('playerYear').value = currentUser.year;
+      } else if (registerAs === 'team') {
+        document.getElementById('teamNameGroup').style.display = 'block';
+        document.getElementById('teamPlayersSection').style.display = 'block';
+        // Add first player form
+        addPlayerForm();
+      }
+      
+      updatePlayerCount();
+    }
+
+   function addPlayerForm() {
+  const playersList = document.getElementById('playersList');
+  const playerCount = playersList.children.length;
+  
+  // Check if we've reached maximum players for the tournament
+  if (currentTournament.teamSize && playerCount >= currentTournament.teamSize) {
+    alert(`Maximum team size is ${currentTournament.teamSize} players`);
+    return;
+  }
+
+  const playerForm = document.createElement('div');
+  playerForm.classList.add('player-form');
+  playerForm.innerHTML = `
+    <div class="player-header">
+      <h4>Player ${playerCount + 1}</h4>
+      ${playerCount > 0 ? `<button type="button" class="remove-player" onclick="removePlayerForm(this)">×</button>` : ''}
+    </div>
+    <div class="player-fields">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" placeholder="Player full name" required oninput="validatePlayerForm(this)">
+      </div>
+      <div class="form-group">
+        <label>Class *</label>
+        <input type="text" placeholder="e.g., B.Tech, MCA" required oninput="validatePlayerForm(this)">
+      </div>
+      <div class="form-group">
+        <label>Branch *</label>
+        <input type="text" placeholder="e.g., Computer Science" required oninput="validatePlayerForm(this)">
+      </div>
+      <div class="form-group">
+        <label>Year *</label>
+        <select required onchange="validatePlayerForm(this)">
+          <option value="">Select Year</option>
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Player Role *</label>
+        <select class="role-select" required onchange="validatePlayerForm(this)">
+          <option value="">Select Role</option>
+          <option value="Player">Player</option>
+          <option value="Captain">Captain</option>
+          <option value="Vice-Captain">Vice-Captain</option>
+          <option value="Wicket Keeper">Wicket Keeper</option>
+          <option value="Batsman">Batsman</option>
+          <option value="Bowler">Bowler</option>
+          <option value="All Rounder">All Rounder</option>
+          <option value="Goalkeeper">Goalkeeper</option>
+          <option value="Defender">Defender</option>
+          <option value="Midfielder">Midfielder</option>
+          <option value="Forward">Forward</option>
+          <option value="Point Guard">Point Guard</option>
+          <option value="Shooting Guard">Shooting Guard</option>
+          <option value="Small Forward">Small Forward</option>
+          <option value="Power Forward">Power Forward</option>
+          <option value="Center">Center</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="player@college.edu" oninput="validatePlayerForm(this)">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" placeholder="+91 9876543210" oninput="validatePlayerForm(this)">
+      </div>
+    </div>
+  `;
+  playersList.appendChild(playerForm);
+
+  // Auto-fill first player with current user's data
+  if (playerCount === 0) {
+    // Fill basic info
+    const nameInput = playerForm.querySelector('input[placeholder*="Name"]');
+    const classInput = playerForm.querySelector('input[placeholder*="Class"]');
+    const branchInput = playerForm.querySelector('input[placeholder*="Branch"]');
+    const emailInput = playerForm.querySelector('input[type="email"]');
+    const phoneInput = playerForm.querySelector('input[type="tel"]');
+    const yearSelect = playerForm.querySelector('select:not(.role-select)');
+    const roleSelect = playerForm.querySelector('.role-select');
+    
+    if (nameInput && currentUser.name) nameInput.value = currentUser.name;
+    if (classInput && currentUser.class) classInput.value = currentUser.class;
+    if (branchInput && currentUser.branch) branchInput.value = currentUser.branch;
+    if (emailInput && currentUser.email) emailInput.value = currentUser.email;
+    if (phoneInput && currentUser.phone) phoneInput.value = currentUser.phone;
+    if (yearSelect && currentUser.year) yearSelect.value = currentUser.year;
+    
+    // Set first player as Captain - THIS IS CRITICAL
+    if (roleSelect) {
+      roleSelect.value = 'Captain';
+      console.log('First player set as Captain'); // Debug log
+    }
+  }
+  
+  // Update counts and validation AFTER the form is fully set up
+  setTimeout(() => {
+    updatePlayerCount();
+    validateTeamForm();
+  }, 100);
+}
+
+    function removePlayerForm(button) {
+      button.closest('.player-form').remove();
+      updatePlayerNumbers();
+      updatePlayerCount();
+      validateTeamForm();
+    }
+
+    function updatePlayerNumbers() {
+      const playerForms = document.getElementById('playersList').querySelectorAll('.player-form');
+      playerForms.forEach((form, index) => {
+        form.querySelector('h4').textContent = `Player ${index + 1}`;
+      });
+    }
+
+    function updatePlayerCount() {
+      const playerCount = document.getElementById('playersList').children.length;
+      const teamSize = currentTournament.teamSize || 0;
+      const countElement = document.getElementById('playerCount');
+      
+      if (teamSize > 0) {
+        countElement.textContent = `${playerCount}/${teamSize} players`;
+        if (playerCount < teamSize) {
+          countElement.className = 'player-count warning';
+        } else if (playerCount === teamSize) {
+          countElement.className = 'player-count success';
+        } else {
+          countElement.className = 'player-count warning';
+        }
+      } else {
+        countElement.textContent = `${playerCount} players`;
+        countElement.className = 'player-count';
+      }
+      
+      // Show/hide add player button based on team size
+      const addPlayerBtn = document.getElementById('addPlayerBtn');
+      if (teamSize > 0 && playerCount >= teamSize) {
+        addPlayerBtn.style.display = 'none';
+      } else {
+        addPlayerBtn.style.display = 'block';
+      }
+    }
+
+    function validatePlayerForm(inputElement) {
+      const playerForm = inputElement.closest('.player-form');
+      const requiredFields = playerForm.querySelectorAll('input[required], select[required]');
+      let allFilled = true;
+      
+      requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+          allFilled = false;
+        }
+      });
+      
+      if (allFilled) {
+        playerForm.style.borderColor = 'var(--success)';
+      } else {
+        playerForm.style.borderColor = 'var(--gray-light)';
+      }
+      
+      validateTeamForm();
+    }
+
+  function validateTeamForm() {
+  const registerAs = document.getElementById('registerAs').value;
+  const validationElement = document.getElementById('teamValidation');
+  const submitBtn = document.getElementById('submitBtn');
+  
+  if (registerAs !== 'team') {
+    validationElement.className = 'validation-message';
+    submitBtn.disabled = false;
+    return;
+  }
+  
+  const playerForms = document.getElementById('playersList').querySelectorAll('.player-form');
+  const teamSize = currentTournament.teamSize || 0;
+  
+  // Check if we have the required number of players
+  if (teamSize > 0 && playerForms.length !== teamSize) {
+    validationElement.className = 'validation-message error';
+    validationElement.textContent = `This tournament requires exactly ${teamSize} players. Currently have ${playerForms.length} players.`;
+    submitBtn.disabled = true;
+    return;
+  }
+  
+  // Check if all player forms are filled
+  let allPlayersValid = true;
+  
+  playerForms.forEach(form => {
+    const requiredFields = form.querySelectorAll('input[required], select[required]');
+    const playerValid = Array.from(requiredFields).every(field => field.value.trim());
+    
+    if (!playerValid) {
+      allPlayersValid = false;
+    }
+  });
+  
+  if (!allPlayersValid) {
+    validationElement.className = 'validation-message error';
+    validationElement.textContent = 'Please fill all required fields for all players.';
+    submitBtn.disabled = true;
+  } else {
+    validationElement.className = 'validation-message success';
+    validationElement.textContent = teamSize > 0 ? 
+      `Perfect! Team has exactly ${teamSize} players and all details are filled.` :
+      'All player details are filled correctly.';
+    submitBtn.disabled = false;
+  }
+}
+    function handleRegistration(e) {
+      e.preventDefault();
+      
+      const tournamentId = parseInt(document.getElementById('registerTournamentId').value);
+      const registerAs = document.getElementById('registerAs').value;
+      let teamName = document.getElementById('teamName').value;
+      const experience = document.getElementById('experience').value;
+      const specialRequirements = document.getElementById('specialRequirements').value;
+
+      // Validation based on registration type
+      if (registerAs === 'team' && !teamName) {
+        alert('Please enter a team name');
+        return;
+      }
+
+      // Collect player data based on registration type
+      let players = [];
+      
+      if (registerAs === 'individual') {
+        // Individual registration
+        const playerName = document.getElementById('playerName').value;
+        const playerClass = document.getElementById('playerClass').value;
+        const playerBranch = document.getElementById('playerBranch').value;
+        const playerYear = document.getElementById('playerYear').value;
+        const playerRole = document.getElementById('playerRole').value;
+        
+        if (!playerName || !playerClass || !playerBranch || !playerYear || !playerRole) {
+          alert('Please fill all required fields for individual registration');
+          return;
+        }
+        
+        players = [{
+          name: playerName,
+          class: playerClass,
+          branch: playerBranch,
+          year: playerYear,
+          role: playerRole,
+          email: currentUser.email,
+          phone: currentUser.phone
+        }];
+        
+        // Use player name as team name for individual registration
+        teamName = playerName;
+        
+      } else if (registerAs === 'team') {
+        // Team registration - collect all players
+        const playerForms = document.getElementById('playersList').querySelectorAll('.player-form');
+        
+        // Final validation
+        if (currentTournament.teamSize && playerForms.length !== currentTournament.teamSize) {
+          alert(`This tournament requires exactly ${currentTournament.teamSize} players`);
+          return;
+        }
+        
+        let hasCaptain = false;
+        
+        for (let i = 0; i < playerForms.length; i++) {
+          const form = playerForms[i];
+          const inputs = form.querySelectorAll('input, select');
+          const player = {};
+          
+          inputs.forEach(input => {
+            const label = input.parentElement.querySelector('label').textContent;
+            if (label.includes('Name')) player.name = input.value.trim();
+            else if (label.includes('Class')) player.class = input.value.trim();
+            else if (label.includes('Branch')) player.branch = input.value.trim();
+            else if (label.includes('Year')) player.year = input.value;
+            else if (label.includes('Role')) player.role = input.value;
+            else if (label.includes('Email')) player.email = input.value.trim();
+            else if (label.includes('Phone')) player.phone = input.value.trim();
+          });
+          
+          // Validate required fields
+          if (!player.name || !player.class || !player.branch || !player.year || !player.role) {
+            alert(`Please fill all required fields for Player ${i + 1}`);
+            return;
+          }
+          
+          // Check for captain
+          if (player.role === 'Captain') {
+            if (hasCaptain) {
+              alert('Only one player can be assigned as Captain');
+              return;
+            }
+            hasCaptain = true;
+          }
+          
+          players.push(player);
+        }
+        
+        // Ensure there's at least one captain
+        if (!hasCaptain) {
+          alert('Please assign one player as Captain');
+          return;
+        }
+      }
+
+      // Check if team name already exists for this tournament
+      const joinedTeams = JSON.parse(localStorage.getItem(dataKeys.JOINED_TEAMS)) || [];
+      const existingTeam = joinedTeams.find(team => 
+        team.tournament === currentTournament.name && team.teamName === teamName
+      );
+      if (existingTeam) {
+        alert('A team with this name already exists in this tournament');
+        return;
+      }
+
+      // Create registration
+      const registration = {
+        id: Date.now(),
+        tournamentId: tournamentId,
+        tournamentName: currentTournament.name,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        registerAs: registerAs,
+        teamName: teamName,
+        players: players,
+        experience: experience,
+        specialRequirements: specialRequirements,
+        status: 'pending',
+        registeredAt: new Date().toISOString()
+      };
+
+      // Save registration
+      const registrations = JSON.parse(localStorage.getItem(dataKeys.USER_REGISTRATIONS)) || [];
+      registrations.push(registration);
+      localStorage.setItem(dataKeys.USER_REGISTRATIONS, JSON.stringify(registrations));
+
+      // Also save to joinedTeams
+      joinedTeams.push({
+        tournament: currentTournament.name,
+        teamName: teamName,
+        players: players
+      });
+      localStorage.setItem(dataKeys.JOINED_TEAMS, JSON.stringify(joinedTeams));
+
+      // Update tournament registration count
+      const tournamentIndex = tournaments.findIndex(t => t.id === tournamentId);
+      if (tournamentIndex !== -1) {
+        tournaments[tournamentIndex].registeredTeams = (tournaments[tournamentIndex].registeredTeams || 0) + 1;
+        localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(tournaments));
+      }
+
+      alert('✅ Registration successful! Your registration is pending approval.');
+      closeRegisterModal();
+      loadTournaments();
+      renderJoinedTeams();
+    }
+
+    function closeRegisterModal() {
+      document.getElementById('registerModal').style.display = 'none';
+      currentTournament = null;
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('detailsModal').style.display = 'none';
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sportFilter').value = 'all';
+      document.getElementById('statusFilter').value = 'all';
+      loadTournaments();
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = 'login.html';
+      }
+    }
+
+    function renderJoinedTeams() {
+      const joinedTeams = JSON.parse(localStorage.getItem(dataKeys.JOINED_TEAMS)) || [];
+      const userTeams = joinedTeams.filter(team => 
+        team.players.some(player => player.name === currentUser.name)
+      );
+      
+      const container = document.getElementById('joinedTeamsContainer');
+      if (!container) return;
+      
+      if (userTeams.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: var(--gray);">
+            <p>You haven't joined any teams yet.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Tournament</th>
+              <th>Team Name</th>
+              <th>Players</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${userTeams.map(team => `
+              <tr>
+                <td>${team.tournament}</td>
+                <td><strong>${team.teamName}</strong></td>
+                <td>${team.players.map(p => `${p.name} (${p.role})`).join('<br>')}</td>
+                <td><span class="status status-active">Registered</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateTournamentStatuses() {
+      const tournaments = JSON.parse(localStorage.getItem(dataKeys.TOURNAMENTS)) || [];
+      const now = new Date();
+      
+      tournaments.forEach(tournament => {
+        const startDate = new Date(tournament.startDate);
+        const endDate = new Date(tournament.endDate);
+        
+        if (now > endDate) {
+          tournament.status = 'completed';
+        } else if (now >= startDate && now <= endDate) {
+          tournament.status = 'active';
+        } else {
+          tournament.status = 'upcoming';
+        }
+      });
+      
+      localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(tournaments));
+    }
+
+    // Utility functions
+    function getSportEmoji(sport) {
+      const emojis = {
+        'Cricket': '🏏',
+        'Football': '⚽',
+        'Basketball': '🏀',
+        'Tennis': '🎾',
+        'Badminton': '🏸',
+        'Volleyball': '🏐',
+        'Table Tennis': '🏓',
+        'Hockey': '🏑',
+        'Athletics': '🏃'
+      };
+      return emojis[sport] || '🏆';
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'Not specified';
+      try {
+        return new Date(dateString).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      } catch (e) {
+        return dateString;
+      }
+    }
+  </script>
+</body>
+</html>

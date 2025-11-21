@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard - Sports Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      display: flex;
+    }
+    .sidebar {
+      width: 200px;
+      background: #1e3d59;
+      color: white;
+      height: 100vh;
+      padding: 20px 0;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .sidebar li {
+      padding: 12px 20px;
+      cursor: pointer;
+    }
+    .sidebar li.active, .sidebar li:hover {
+      background: #3a6073;
+    }
+    .content {
+      flex: 1;
+      padding: 30px;
+    }
+    section {
+      display: none;
+    }
+    section.active {
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #3a6073;
+      color: white;
+    }
+    button {
+      background-color: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #e60000;
+    }
+    #matchForm input, #matchForm button {
+      margin: 5px;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Dashboard</h2>
+    <ul>
+      <li class="active" onclick="showSection('registerMatch')">Register Match</li>
+      <li onclick="showSection('registeredMatches')">Registered Matches</li>
+      <li onclick="logout()">Logout</li>
+    </ul>
+  </div>
+
+  <div class="content">
+    <!-- Match Registration -->
+    <section id="registerMatch" class="section active">
+      <h2>Register for a Match</h2>
+      <form id="matchForm">
+        <input type="text" id="matchName" placeholder="Match Name" required />
+        <input type="date" id="matchDate" required />
+        <input type="text" id="venue" placeholder="Venue" required />
+        <button type="submit">Register</button>
+      </form>
+    </section>
+
+    <!-- Registered Matches -->
+    <section id="registeredMatches" class="section">
+      <h2>Registered Matches</h2>
+      <table id="registeredTable">
+        <thead>
+          <tr>
+            <th>Match</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    // Sidebar Navigation
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+
+      document.querySelectorAll('.sidebar li').forEach(li => li.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    const matchForm = document.getElementById('matchForm');
+    const registeredTable = document.querySelector('#registeredTable tbody');
+
+    // Load saved matches
+    window.addEventListener('load', loadMatches);
+
+    // Register a new match
+    matchForm.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const match = document.getElementById('matchName').value;
+      const date = document.getElementById('matchDate').value;
+      const venue = document.getElementById('venue').value;
+
+      const newMatch = {
+        match,
+        date,
+        venue,
+        status: "Registered"
+      };
+
+      let matches = JSON.parse(localStorage.getItem('matches')) || [];
+      matches.push(newMatch);
+      localStorage.setItem('matches', JSON.stringify(matches));
+
+      addMatchToTable(newMatch);
+      matchForm.reset();
+      alert("✅ Match registered successfully!");
+    });
+
+    // Add match row to table
+    function addMatchToTable(matchData) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${matchData.match}</td>
+        <td>${matchData.date}</td>
+        <td>${matchData.venue}</td>
+        <td>${matchData.status}</td>
+        <td><button onclick="cancelMatch(this)">Cancel</button></td>
+      `;
+      registeredTable.appendChild(tr);
+    }
+
+    // Load all saved matches
+    function loadMatches() {
+      const matches = JSON.parse(localStorage.getItem('matches')) || [];
+      registeredTable.innerHTML = '';
+      matches.forEach(addMatchToTable);
+    }
+
+    // Cancel a match registration
+    function cancelMatch(btn) {
+      const row = btn.closest('tr');
+      const matchName = row.children[0].innerText;
+
+      let matches = JSON.parse(localStorage.getItem('matches')) || [];
+      matches = matches.map(m => {
+        if (m.match === matchName) {
+          m.status = "Cancelled";
+        }
+        return m;
+      });
+      localStorage.setItem('matches', JSON.stringify(matches));
+
+      row.children[3].innerText = "Cancelled";
+      btn.remove();
+      alert("🚫 Registration cancelled.");
+    }
+
+    // Logout
+    function logout() {
+      alert("Logged out successfully!");
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>

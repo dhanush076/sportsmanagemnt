@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Management System</title>
+
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    h1 {
+        font-size: 2.8rem;
+        margin-bottom: 40px;
+        text-align: center;
+        letter-spacing: 2px;
+        color: #fff;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .login-container {
+        display: flex;
+        gap: 40px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .login-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 30px;
+        width: 220px;
+        text-align: center;
+        transition: 0.3s ease;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .login-card:hover {
+        transform: translateY(-8px);
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .login-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        color: #ffde59;
+    }
+
+    .btn {
+        background: #ffde59;
+        color: #1e3c72;
+        border: none;
+        padding: 10px 20px;
+        font-size: 1rem;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn:hover {
+        background: #ffd633;
+        transform: scale(1.05);
+    }
+
+    footer {
+        position: absolute;
+        bottom: 10px;
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+
+    /* Responsive Design */
+    @media(max-width: 768px){
+        h1 {
+            font-size: 2rem;
+        }
+        .login-card {
+            width: 80%;
+        }
+    }
+</style>
+</head>
+<body>
+
+    <h1>🏅 Sports Management System 🏅</h1>
+
+    <div class="login-container">
+        <div class="login-card">
+            <h2>User Login</h2>
+            <button class="btn" onclick="goToLogin('userlogin.html')">Open</button>
+        </div>
+
+        <div class="login-card">
+            <h2>Admin Login</h2>
+            <button class="btn" onclick="goToLogin('admindasbord.html')">Open</button>
+        </div>
+
+        <div class="login-card">
+            <h2>Coach Login</h2>
+            <button class="btn" onclick="goToLogin('coach.html')">Open</button>
+        </div>
+    </div>
+
+    <footer>© 2025 Sports Management System | All Rights Reserved</footer>
+
+<script>
+    function goToLogin(page) {
+        // Redirect to the corresponding page
+        window.location.href = page;
+    }
+</script>
+
+</body>
+</html>

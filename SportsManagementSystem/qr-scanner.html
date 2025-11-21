@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Scanner - Sports Management System</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #8b5cf6;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --dark: #1f2937;
+      --light: #f8fafc;
+      --gray: #6b7280;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 30px;
+      font-weight: 700;
+    }
+
+    .scanner-container {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #qr-video {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+
+    #qr-canvas {
+      display: none;
+    }
+
+    .scanner-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-frame {
+      width: 70%;
+      height: 70%;
+      border: 3px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.4);
+    }
+
+    .scanner-line {
+      position: absolute;
+      width: 70%;
+      height: 3px;
+      background: var(--primary);
+      animation: scan 2s infinite linear;
+    }
+
+    @keyframes scan {
+      0% {
+        top: 15%;
+      }
+      50% {
+        top: 85%;
+      }
+      100% {
+        top: 15%;
+      }
+    }
+
+    .result {
+      background: white;
+      color: var(--dark);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+
+    .result.success {
+      border-left: 5px solid var(--success);
+    }
+
+    .result.error {
+      border-left: 5px solid var(--danger);
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .instructions {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 30px;
+      text-align: left;
+    }
+
+    .instructions h3 {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+    }
+
+    .instructions li {
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .dashboard-link {
+      margin-top: 20px;
+      display: inline-block;
+      color: white;
+      text-decoration: underline;
+    }
+
+    .dashboard-link:hover {
+      color: var(--light);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">🏆</div>
+    <h1>Sports Management System</h1>
+    
+    <div class="scanner-container">
+      <video id="qr-video" playsinline></video>
+      <canvas id="qr-canvas"></canvas>
+      <div class="scanner-overlay">
+        <div class="scanner-frame"></div>
+        <div class="scanner-line"></div>
+      </div>
+    </div>
+    
+    <div id="scan-result" class="result"></div>
+    
+    <div class="actions">
+      <button id="start-button" class="btn btn-primary">
+        <span>Start Scanner</span>
+      </button>
+      <button id="stop-button" class="btn btn-secondary hidden">
+        <span>Stop Scanner</span>
+      </button>
+    </div>
+    
+    <a href="dashboard.html" class="dashboard-link">Go to Dashboard Directly</a>
+    
+    <div class="instructions">
+      <h3>📋 How to use the QR Scanner</h3>
+      <ol>
+        <li>Click "Start Scanner" to activate your camera</li>
+        <li>Allow camera access when prompted</li>
+        <li>Point your camera at a QR code for the Sports Management System</li>
+        <li>The system will automatically redirect you to the dashboard</li>
+        <li>Click "Stop Scanner" to turn off the camera</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    // DOM elements
+    const video = document.getElementById('qr-video');
+    const canvas = document.getElementById('qr-canvas');
+    const startButton = document.getElementById('start-button');
+    const stopButton = document.getElementById('stop-button');
+    const resultDiv = document.getElementById('scan-result');
+    const ctx = canvas.getContext('2d');
+    
+    // Scanner state
+    let scanning = false;
+    let stream = null;
+    
+    // Start scanning function
+    async function startScanning() {
+      try {
+        // Request camera access
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: "environment" } 
+        });
+        
+        // Set video source
+        video.srcObject = stream;
+        
+        // Play video
+        await video.play();
+        
+        // Update UI
+        startButton.classList.add('hidden');
+        stopButton.classList.remove('hidden');
+        resultDiv.style.display = 'none';
+        scanning = true;
+        
+        // Start scanning loop
+        requestAnimationFrame(scan);
+      } catch (err) {
+        console.error('Error accessing camera:', err);
+        showResult('Error accessing camera. Please make sure you have granted camera permissions.', 'error');
+      }
+    }
+    
+    // Stop scanning function
+    function stopScanning() {
+      scanning = false;
+      
+      // Stop video stream
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      
+      // Update UI
+      startButton.classList.remove('hidden');
+      stopButton.classList.add('hidden');
+    }
+    
+    // Scanning loop
+    function scan() {
+      if (!scanning) return;
+      
+      // Check if video is ready
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        // Set canvas dimensions to match video
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        // Draw video frame to canvas
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Get image data from canvas
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        
+        // Try to decode QR code
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+        
+        // If QR code found
+        if (code) {
+          console.log('QR Code detected:', code.data);
+          
+          // Check if it's a valid Sports Management System QR code
+          if (isValidQRCode(code.data)) {
+            showResult('Valid QR code detected! Redirecting to dashboard...', 'success');
+            
+            // Redirect to dashboard after a short delay
+            setTimeout(() => {
+              window.location.href = 'dashboard.html';
+            }, 1500);
+            
+            // Stop scanning
+            stopScanning();
+          } else {
+            showResult('Invalid QR code. Please scan a valid Sports Management System QR code.', 'error');
+          }
+        }
+      }
+      
+      // Continue scanning
+      if (scanning) {
+        requestAnimationFrame(scan);
+      }
+    }
+    
+    // Validate QR code content
+    function isValidQRCode(data) {
+      // Check if the QR code contains our system URL or identifier
+      return data.includes('sports-management') || 
+             data.includes('dashboard.html') || 
+             data.includes('sports-system');
+    }
+    
+    // Show result message
+    function showResult(message, type) {
+      resultDiv.textContent = message;
+      resultDiv.className = 'result ' + type;
+      resultDiv.style.display = 'block';
+    }
+    
+    // Event listeners
+    startButton.addEventListener('click', startScanning);
+    stopButton.addEventListener('click', stopScanning);
+    
+    // Check if the page is loaded via QR code redirect
+    window.addEventListener('load', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrRedirect = urlParams.get('qr');
+      
+      if (qrRedirect === 'success') {
+        showResult('Successfully redirected from QR code! Welcome to the Sports Management System.', 'success');
+      }
+    });
+  </script>
+</body>
+</html>

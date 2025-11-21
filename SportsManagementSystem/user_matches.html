@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Matches - Sports Fantasy</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1f2937;
+      --light: #f8fafc;
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+      --live: #dc2626;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(135deg, var(--dark) 0%, #374151 100%);
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0 20px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 14px 25px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .sidebar li:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding-left: 30px;
+    }
+
+    .sidebar li.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-left: 4px solid var(--primary);
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Main Content Styles */
+    main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 25px;
+      font-size: 2rem;
+    }
+
+    /* Match Filters */
+    .match-filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      background: white;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .filter-btn:hover:not(.active) {
+      background: var(--light);
+    }
+
+    /* Match Cards */
+    .match-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+
+    .match-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .match-card.live {
+      border-left: 4px solid var(--live);
+    }
+
+    .match-card.upcoming {
+      border-left: 4px solid var(--primary);
+    }
+
+    .match-card.completed {
+      border-left: 4px solid var(--success);
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .match-status {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-live {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--live);
+    }
+
+    .status-upcoming {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+    }
+
+    .status-completed {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .match-timer {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    .match-teams {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 45%;
+    }
+
+    .team-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .team-name {
+      font-weight: 600;
+    }
+
+    .vs {
+      font-weight: bold;
+      color: var(--gray);
+    }
+
+    .match-details {
+      display: flex;
+      justify-content: space-between;
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .match-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background-color: white;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--light);
+    }
+
+    /* Match Details Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      display: none;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      padding: 20px 25px;
+      border-bottom: 1px solid var(--gray-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    .modal-body {
+      padding: 25px;
+    }
+
+    .match-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .info-label {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    .info-value {
+      font-weight: 600;
+    }
+
+    .squads-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .squad {
+      background: var(--light);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .squad-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid var(--gray-light);
+    }
+
+    .player-name {
+      font-weight: 500;
+    }
+
+    .player-role {
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .player-stats {
+      display: flex;
+      gap: 15px;
+      margin-top: 5px;
+      font-size: 0.8rem;
+    }
+
+    .stat {
+      background: var(--light);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .match-conditions {
+      margin-top: 30px;
+      background: var(--light);
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    .conditions-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--primary);
+    }
+
+    .conditions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .condition-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: var(--gray-light);
+    }
+
+    .empty-state h3 {
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      color: var(--gray);
+      max-width: 400px;
+      margin: 0 auto 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .sidebar ul {
+        display: flex;
+        overflow-x: auto;
+        padding: 0 10px;
+      }
+      
+      .sidebar li {
+        white-space: nowrap;
+        margin: 0 5px;
+        border-radius: 8px;
+      }
+      
+      main {
+        padding: 20px;
+      }
+      
+      .match-teams {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .team {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .squads-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .modal {
+        max-height: 95vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>🏆 Sports Fantasy</h2>
+      <ul>
+        <li><a href="user_dashboard.html">📊 Dashboard</a></li>
+        <li class="active">⚽ Matches</li>
+        <li><a href="user_teams.html">👥 My Teams</a></li>
+        <li><a href="user_contests.html">🏆 Contests</a></li>
+        <li><a href="user_profile.html">👤 Profile</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <h1>⚽ Live & Upcoming Matches</h1>
+
+      <!-- Match Filters -->
+      <div class="match-filters">
+        <button class="filter-btn active" data-filter="all">All Matches</button>
+        <button class="filter-btn" data-filter="live">Live</button>
+        <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="cricket">Cricket</button>
+        <button class="filter-btn" data-filter="football">Football</button>
+        <button class="filter-btn" data-filter="basketball">Basketball</button>
+      </div>
+
+      <!-- Match Cards -->
+      <div id="matchesContainer">
+        <!-- Matches will be loaded here dynamically -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Match Details Modal -->
+  <div class="modal-overlay" id="matchModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalMatchTitle">Match Details</h2>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalContent">
+        <!-- Match details will be loaded here dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data keys for localStorage - MUST MATCH ADMIN PANEL
+    const dataKeys = {
+      MATCHES: 'matches',
+      TOURNAMENTS: 'tournaments',
+      JOINED_TEAMS: 'joinedTeams'
+    };
+
+    let matches = [];
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      loadMatches();
+      setupEventListeners();
+      startCountdowns();
+    });
+
+    function setupEventListeners() {
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          filterMatches(this.dataset.filter);
+        });
+      });
+
+      // Close modal
+      document.getElementById('closeModal').addEventListener('click', closeModal);
+      document.getElementById('matchModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+      });
+    }
+
+    function loadMatches() {
+      // Load matches created by admin - using the same key as admin
+      matches = JSON.parse(localStorage.getItem(dataKeys.MATCHES)) || [];
+      
+      console.log('Loaded matches from localStorage:', matches); // Debug log
+      
+      // If no matches, show empty state
+      if (matches.length === 0) {
+        console.log('No matches found in localStorage'); // Debug log
+      }
+      
+      renderMatches(matches);
+    }
+
+    function renderMatches(matchesToRender) {
+      const container = document.getElementById('matchesContainer');
+      
+      if (matchesToRender.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⚽</div>
+            <h3>No matches found</h3>
+            <p>There are currently no matches available. Check back later or try changing your filters.</p>
+            <div style="margin-top: 20px;">
+              <button class="btn btn-primary" onclick="refreshMatches()">🔄 Refresh</button>
+              <button class="btn btn-outline" onclick="createTestMatch()">➕ Create Test Match</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = matchesToRender.map(match => {
+        const matchDateTime = new Date(`${match.date}T${match.time}`);
+        const now = new Date();
+        const timeDiff = matchDateTime - now;
+        
+        let status = match.status || 'upcoming';
+        let statusClass = '';
+        let timerText = '';
+        
+        // Update status based on current time
+        if (status === 'upcoming' && timeDiff <= 0) {
+          status = 'live';
+          match.status = 'live';
+          // Update in localStorage
+          updateMatchStatus(match.id, 'live');
+        }
+        
+        if (status === 'live') {
+          statusClass = 'status-live';
+          timerText = 'LIVE';
+        } else if (status === 'upcoming') {
+          statusClass = 'status-upcoming';
+          if (timeDiff > 0) {
+            const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+            timerText = `Starts in ${hours}h ${minutes}m`;
+          } else {
+            timerText = 'Starting soon';
+          }
+        } else if (status === 'completed') {
+          statusClass = 'status-completed';
+          timerText = 'COMPLETED';
+        }
+        
+        // Ensure we have the required properties
+        const team1 = match.team1 || 'Team 1';
+        const team2 = match.team2 || 'Team 2';
+        const format = match.format || 'T20';
+        const sport = match.sport || 'Cricket';
+        
+        return `
+          <div class="match-card ${status}" data-match-id="${match.id}">
+            <div class="match-header">
+              <div class="match-status ${statusClass}">${status.toUpperCase()}</div>
+              <div class="match-timer">${timerText}</div>
+            </div>
+            
+            <div class="match-teams">
+              <div class="team">
+                <div class="team-logo">${team1.substring(0, 2)}</div>
+                <div class="team-name">${team1}</div>
+              </div>
+              
+              <div class="vs">VS</div>
+              
+              <div class="team">
+                <div class="team-logo">${team2.substring(0, 2)}</div>
+                <div class="team-name">${team2}</div>
+              </div>
+            </div>
+            
+            <div class="match-details">
+              <div>${format} • ${sport}</div>
+              <div>${new Date(match.date).toLocaleDateString()} • ${match.time}</div>
+            </div>
+            
+            <div class="match-actions">
+              <button class="btn btn-primary" onclick="viewMatchDetails(${match.id})">
+                ${status === 'upcoming' ? 'Create Team' : 'View Details'}
+              </button>
+              <button class="btn btn-outline" onclick="viewMatchDetails(${match.id})">
+                👁️ Details
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMatchStatus(matchId, newStatus) {
+      const updatedMatches = matches.map(match => {
+        if (match.id === matchId) {
+          return { ...match, status: newStatus };
+        }
+        return match;
+      });
+      
+      localStorage.setItem(dataKeys.MATCHES, JSON.stringify(updatedMatches));
+      matches = updatedMatches;
+    }
+
+    function filterMatches(filter) {
+      let filteredMatches = matches;
+      
+      if (filter !== 'all') {
+        if (['live', 'upcoming', 'completed'].includes(filter)) {
+          filteredMatches = matches.filter(match => (match.status || 'upcoming') === filter);
+        } else if (['cricket', 'football', 'basketball'].includes(filter)) {
+          filteredMatches = matches.filter(match => (match.sport || 'Cricket').toLowerCase() === filter);
+        }
+      }
+      
+      renderMatches(filteredMatches);
+    }
+
+    function viewMatchDetails(matchId) {
+      const match = matches.find(m => m.id === matchId);
+      if (!match) return;
+      
+      document.getElementById('modalMatchTitle').textContent = match.matchName || `${match.team1} vs ${match.team2}`;
+      
+      const modalContent = document.getElementById('modalContent');
+      
+      // Ensure we have the required arrays
+      const team1PlayingXI = match.team1PlayingXI || match.team1Players || [];
+      const team2PlayingXI = match.team2PlayingXI || match.team2Players || [];
+      
+      modalContent.innerHTML = `
+        <div class="match-info">
+          <div class="info-item">
+            <div class="info-label">Date & Time</div>
+            <div class="info-value">${new Date(match.date).toLocaleDateString()} • ${match.time}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Venue</div>
+            <div class="info-value">${match.venue || 'TBD'}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Format</div>
+            <div class="info-value">${match.format || 'T20'}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Sport</div>
+            <div class="info-value">${match.sport || 'Cricket'}</div>
+          </div>
+        </div>
+        
+        <div class="squads-container">
+          <div class="squad">
+            <h3 class="squad-title">${match.team1} Squad</h3>
+            <div class="player-list">
+              ${team1PlayingXI.map(player => `
+                <div class="player-item">
+                  <div>
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-role">${player.role || 'Player'}</div>
+                    ${player.stats ? `
+                    <div class="player-stats">
+                      ${Object.entries(player.stats).map(([key, value]) => 
+                        `<span class="stat">${key}: ${value}</span>`
+                      ).join('')}
+                    </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="squad">
+            <h3 class="squad-title">${match.team2} Squad</h3>
+            <div class="player-list">
+              ${team2PlayingXI.map(player => `
+                <div class="player-item">
+                  <div>
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-role">${player.role || 'Player'}</div>
+                    ${player.stats ? `
+                    <div class="player-stats">
+                      ${Object.entries(player.stats).map(([key, value]) => 
+                        `<span class="stat">${key}: ${value}</span>`
+                      ).join('')}
+                    </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        
+        ${match.conditions ? `
+          <div class="match-conditions">
+            <h3 class="conditions-title">Match Conditions</h3>
+            <div class="conditions-grid">
+              ${Object.entries(match.conditions).map(([key, value]) => `
+                <div class="condition-item">
+                  <div class="info-label">${key.charAt(0).toUpperCase() + key.slice(1)}</div>
+                  <div class="info-value">${value}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+        
+        ${match.description ? `
+          <div style="margin-top: 30px; padding: 20px; background: var(--light); border-radius: 10px;">
+            <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 10px; color: var(--primary);">Match Preview</h3>
+            <p>${match.description}</p>
+          </div>
+        ` : ''}
+      `;
+      
+      document.getElementById('matchModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('matchModal').style.display = 'none';
+    }
+
+    function refreshMatches() {
+      loadMatches();
+    }
+
+    function createTestMatch() {
+      const testMatch = {
+        id: Date.now(),
+        matchName: "Test Match - CS vs IT",
+        tournamentId: 1,
+        date: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString().split('T')[0],
+        time: "16:00",
+        venue: "Test Ground",
+        team1: "Computer Science",
+        team2: "Information Technology",
+        team1PlayingXI: [
+          { name: "Test Player 1", role: "Batsman" },
+          { name: "Test Player 2", role: "Bowler" },
+          { name: "Test Player 3", role: "All-rounder" }
+        ],
+        team2PlayingXI: [
+          { name: "Test Player 4", role: "Batsman" },
+          { name: "Test Player 5", role: "Bowler" },
+          { name: "Test Player 6", role: "All-rounder" }
+        ],
+        format: "T20",
+        sport: "Cricket",
+        description: "This is a test match to verify the system is working.",
+        status: "upcoming",
+        conditions: {
+          pitch: "Test pitch",
+          weather: "Sunny",
+          humidity: "50%"
+        },
+        createdAt: new Date().toISOString()
+      };
+      
+      matches.push(testMatch);
+      localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+      renderMatches(matches);
+      alert('Test match created successfully!');
+    }
+
+    function startCountdowns() {
+      // Update countdowns every minute
+      setInterval(() => {
+        const upcomingMatches = matches.filter(match => (match.status || 'upcoming') === 'upcoming');
+        
+        upcomingMatches.forEach(match => {
+          const matchDateTime = new Date(`${match.date}T${match.time}`);
+          const now = new Date();
+          const timeDiff = matchDateTime - now;
+          
+          if (timeDiff <= 0) {
+            // Match should now be live
+            updateMatchStatus(match.id, 'live');
+            renderMatches(matches.filter(m => 
+              document.querySelector('.filter-btn.active').dataset.filter === 'all' || 
+              (m.status || 'upcoming') === document.querySelector('.filter-btn.active').dataset.filter
+            ));
+          }
+        });
+      }, 60000); // Update every minute
+    }
+
+    // Debug function to check localStorage
+    function debugLocalStorage() {
+      console.log('LocalStorage matches:', localStorage.getItem('matches'));
+      console.log('Current matches array:', matches);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f4f6f8;
+    }
+    h1 {
+      text-align: center;
+    }
+    .form-container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+      margin: auto;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      margin-top: 30px;
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🏏 Player Dashboard</h1>
+
+  <div class="form-container">
+    <label>Player Name:</label>
+    <input type="text" id="name" placeholder="Enter name" required>
+
+    <label>Team:</label>
+    <input type="text" id="team" placeholder="Enter team name" required>
+
+    <label>Matches Played:</label>
+    <input type="number" id="matches" placeholder="Enter number of matches" required>
+
+    <label>Total Runs:</label>
+    <input type="number" id="runs" placeholder="Enter total runs" required>
+
+    <button onclick="addPlayer()">Add Player</button>
+    <button onclick="downloadCSV()">💾 Download CSV</button>
+  </div>
+
+  <table id="playerTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Team</th>
+        <th>Matches</th>
+        <th>Runs</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const players = [];
+
+    function addPlayer() {
+      const name = document.getElementById("name").value.trim();
+      const team = document.getElementById("team").value.trim();
+      const matches = document.getElementById("matches").value.trim();
+      const runs = document.getElementById("runs").value.trim();
+
+      if (!name || !team || !matches || !runs) {
+        alert("⚠️ Please fill all fields");
+        return;
+      }
+
+      // Save to array
+      players.push({ name, team, matches, runs });
+
+      // Update table
+      const tbody = document.querySelector("#playerTable tbody");
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${team}</td>
+        <td>${matches}</td>
+        <td>${runs}</td>
+      `;
+      tbody.appendChild(row);
+
+      // Clear inputs
+      document.getElementById("name").value = "";
+      document.getElementById("team").value = "";
+      document.getElementById("matches").value = "";
+      document.getElementById("runs").value = "";
+    }
+
+    function downloadCSV() {
+      if (players.length === 0) {
+        alert("⚠️ No player data to download!");
+        return;
+      }
+
+      // Convert to CSV format
+      let csv = "Name,Team,Matches,Runs\n";
+      players.forEach(p => {
+        csv += `${p.name},${p.team},${p.matches},${p.runs}\n`;
+      });
+
+      // Create downloadable file
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "players.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+
+</body>
+</html>

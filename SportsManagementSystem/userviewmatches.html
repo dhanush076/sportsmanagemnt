@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Matches | User</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: #f3f4f6;
+    }
+    .container {
+      display: flex;
+    }
+    .sidebar {
+      width: 220px;
+      background: #1f2937;
+      color: white;
+      height: 100vh;
+      padding: 20px;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .sidebar li {
+      padding: 10px;
+      margin: 5px 0;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .sidebar li.active, .sidebar li:hover {
+      background: #2563eb;
+    }
+    main {
+      flex: 1;
+      padding: 30px;
+    }
+    .match-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .match-header h2 {
+      margin: 0;
+      color: #2563eb;
+    }
+    .players-list {
+      margin-top: 10px;
+    }
+    .player {
+      background: #e0e7ff;
+      padding: 5px 10px;
+      border-radius: 5px;
+      margin: 3px;
+      display: inline-block;
+      font-size: 14px;
+    }
+    .no-matches {
+      text-align: center;
+      color: gray;
+      margin-top: 50px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>🏏 User Dashboard</h2>
+      <ul>
+        <li class="active">📅 View Matches</li>
+      </ul>
+    </aside>
+
+    <main>
+      <h1>📅 Upcoming Matches</h1>
+      <div id="matchContainer"></div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const matchContainer = document.getElementById("matchContainer");
+      const matches = JSON.parse(localStorage.getItem("matches")) || [];
+
+      if (matches.length === 0) {
+        matchContainer.innerHTML = `<div class="no-matches">No matches found ⚠️</div>`;
+        return;
+      }
+
+      matches.forEach(match => {
+        const card = document.createElement("div");
+        card.classList.add("match-card");
+
+        const playerList = match.players
+          ? match.players.map(p => `<span class="player">${p.name} (${p.role})</span>`).join("")
+          : "No players added";
+
+        card.innerHTML = `
+          <div class="match-header">
+            <h2>${match.matchName}</h2>
+            <p>${match.matchDate} | ${match.matchTime}</p>
+          </div>
+          <p><b>📍 Venue:</b> ${match.venue}</p>
+          <div class="players-list">${playerList}</div>
+        `;
+
+        matchContainer.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

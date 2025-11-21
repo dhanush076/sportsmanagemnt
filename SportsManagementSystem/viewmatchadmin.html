@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Matches</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #eef2ff;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #2563eb;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏏 View Matches</h1>
+
+  <table id="matchTable">
+    <thead>
+      <tr>
+        <th>Match</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Venue</th>
+        <th>Players (with roles)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const matchTableBody = document.querySelector("#matchTable tbody");
+    const matches = JSON.parse(localStorage.getItem("matches")) || [];
+
+    matches.forEach((match) => {
+      const tr = document.createElement("tr");
+      const playerList = match.players
+        ? match.players.map(p => `${p.name} (${p.role})`).join(", ")
+        : "No players";
+      tr.innerHTML = `
+        <td>${match.matchName}</td>
+        <td>${match.matchDate}</td>
+        <td>${match.matchTime}</td>
+        <td>${match.venue}</td>
+        <td>${playerList}</td>
+      `;
+      matchTableBody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

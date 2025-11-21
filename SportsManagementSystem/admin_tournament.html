@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Tournament Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1f2937;
+      --light: #f8fafc;
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: var(--dark);
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(135deg, var(--dark) 0%, #374151 100%);
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0 20px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 14px 25px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .sidebar li:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding-left: 30px;
+    }
+
+    .sidebar li.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-left: 4px solid var(--primary);
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Main Content Styles */
+    main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 25px;
+      font-size: 2rem;
+    }
+
+    h2 {
+      color: var(--dark);
+      margin: 30px 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray-light);
+    }
+
+    /* Form Styles */
+    .form-container {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: 30px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* Toggle Switch */
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    /* Sidebar Styles */
+.sidebar {
+  width: 260px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 25px 0;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 0 20px;
+  color: #1a3a8f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sidebar ul {
+  list-style: none;
+  flex-grow: 1;
+}
+
+.sidebar li {
+  padding: 14px 25px;
+  margin: 5px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  border-left: 4px solid transparent;
+}
+
+.sidebar li:hover {
+  background-color: rgba(26, 58, 143, 0.1);
+  padding-left: 30px;
+}
+
+.sidebar li.active {
+  background-color: rgba(26, 58, 143, 0.15);
+  border-left: 4px solid #1a3a8f;
+  color: #1a3a8f;
+}
+
+.sidebar a {
+  color: #1d3557;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.sidebar .logout {
+  margin-top: auto;
+  border-top: 1px solid #e9ecef;
+  padding-top: 20px;
+}
+
+/* Font Awesome Icons */
+.sidebar i {
+  width: 20px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+  
+  .sidebar ul {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 10px;
+  }
+  
+  .sidebar li {
+    white-space: nowrap;
+    margin: 0 5px;
+    border-radius: 8px;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  
+  .sidebar li.active {
+    border-left: none;
+    border-bottom: 3px solid #1a3a8f;
+  }
+}
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--success);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+    }
+
+    .btn-warning {
+      background-color: var(--warning);
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background-color: #d97706;
+    }
+
+    /* Table Styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    th {
+      background-color: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Status Badges */
+    .status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-active {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-upcoming {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+
+    .status-completed {
+      background-color: #e5e7eb;
+      color: #6b7280;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+
+    .edit-btn {
+      background-color: var(--warning);
+      color: white;
+    }
+
+    .delete-btn {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    .view-btn {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    /* Search and Filters */
+    .search-container {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .filter-select {
+      width: 200px;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 500px;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .sidebar ul {
+        display: flex;
+        overflow-x: auto;
+        padding: 0 10px;
+      }
+      
+      .sidebar li {
+        white-space: nowrap;
+        margin: 0 5px;
+        border-radius: 8px;
+      }
+      
+      main {
+        padding: 20px;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .search-container {
+        flex-direction: column;
+      }
+      
+      .search-box, .filter-select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+ <div class="container">
+    <aside class="sidebar">
+      <h2><i class="fas fa-tachometer-alt"></i> Sports Admin</h2>
+      <ul>
+        <li class="active"><i class="fas fa-home"></i> Dashboard</li>
+        <li><a href="admin_matches.html"><i class="fas fa-futbol"></i> Manage Matches</a></li>
+        <li><a href="manage_players.html"><i class="fas fa-users"></i> Manage Players</a></li>
+        <li><a href="viewmatchadmin.html"><i class="fas fa-people-group"></i> Manage Teams</a></li>
+        <li><a href="admin_tournament.html"><i class="fas fa-trophy"></i> Tournaments</a></li>
+        <li><a href="admin_create_match_view.html"><i class="fas fa-table"></i> Match Table</a></li>
+        <li><a href="admin_view_teams.html"><i class="fas fa-user-check"></i> Registered Players</a></li>
+        <li><a href="#"><i class="fas fa-chart-bar"></i> Reports & Analytics</a></li>
+        <li class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+      </ul>
+    </aside>
+
+    <main>
+      <h1>⚙️ Tournament Management</h1>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Tournaments</h3>
+          <div class="value" id="totalTournaments">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Active Tournaments</h3>
+          <div class="value" id="activeTournaments">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Upcoming Tournaments</h3>
+          <div class="value" id="upcomingTournaments">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Registrations</h3>
+          <div class="value" id="totalRegistrations">0</div>
+        </div>
+      </div>
+
+      <!-- Add Tournament Form -->
+      <div class="form-container">
+        <h2>➕ Add New Tournament</h2>
+        <form id="tournamentForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tournamentName">Tournament Name *</label>
+              <input type="text" id="tournamentName" placeholder="e.g., College Cup 2024" required>
+            </div>
+            <div class="form-group">
+              <label for="sportType">Sport Type *</label>
+              <select id="sportType" required>
+                <option value="">Select Sport</option>
+                <option value="Cricket">Cricket</option>
+                <option value="Football">Football</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Volleyball">Volleyball</option>
+                <option value="Tennis">Tennis</option>
+                <option value="Badminton">Badminton</option>
+                <option value="Table Tennis">Table Tennis</option>
+                <option value="Hockey">Hockey</option>
+                <option value="Athletics">Athletics</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="startDate">Start Date *</label>
+              <input type="date" id="startDate" required>
+            </div>
+            <div class="form-group">
+              <label for="endDate">End Date *</label>
+              <input type="date" id="endDate" required>
+            </div>
+            <div class="form-group">
+              <label for="registrationDeadline">Registration Deadline *</label>
+              <input type="date" id="registrationDeadline" required>
+            </div>
+            <div class="form-group">
+              <label for="maxTeams">Max Teams/Players *</label>
+              <input type="number" id="maxTeams" placeholder="e.g., 16" min="2" required>
+            </div>
+            <div class="form-group">
+              <label for="teamSize">Team Size (if team sport)</label>
+              <input type="number" id="teamSize" placeholder="e.g., 11" min="1">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="venue">Venue *</label>
+              <input type="text" id="venue" placeholder="e.g., Main Sports Ground" required>
+            </div>
+            <div class="form-group">
+              <label for="contactPerson">Contact Person</label>
+              <input type="text" id="contactPerson" placeholder="e.g., Sports Coordinator">
+            </div>
+            <div class="form-group">
+              <label for="contactPhone">Contact Phone</label>
+              <input type="tel" id="contactPhone" placeholder="e.g., +91 9876543210">
+            </div>
+          </div>
+
+          <div class="toggle-container">
+            <label for="feeToggle">💰 Entry Fee Required?</label>
+            <div class="toggle-switch">
+              <input type="checkbox" id="feeToggle">
+              <span class="slider"></span>
+            </div>
+          </div>
+
+          <div class="form-grid" id="feeSection" style="display: none;">
+            <div class="form-group">
+              <label for="entryFee">Entry Fee (₹) *</label>
+              <input type="number" id="entryFee" placeholder="e.g., 500" min="0">
+            </div>
+            <div class="form-group">
+              <label for="feeDescription">Fee Description</label>
+              <input type="text" id="feeDescription" placeholder="e.g., Includes jersey and refreshments">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Tournament Description</label>
+            <textarea id="description" placeholder="Describe the tournament rules, prizes, etc."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="rules">Rules & Regulations</label>
+            <textarea id="rules" placeholder="List the tournament rules and regulations"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="prizes">Prizes & Awards</label>
+            <textarea id="prizes" placeholder="Describe the prizes for winners and runners-up"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <span>✅ Add Tournament</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Search and Filters -->
+      <div class="search-container">
+        <input type="text" id="searchTournaments" placeholder="Search tournaments..." class="search-box">
+        <select id="statusFilter" class="filter-select">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="sportFilter" class="filter-select">
+          <option value="all">All Sports</option>
+          <option value="Cricket">Cricket</option>
+          <option value="Football">Football</option>
+          <option value="Basketball">Basketball</option>
+        </select>
+        <button class="btn btn-primary" onclick="clearFilters()">🔄 Clear Filters</button>
+      </div>
+
+      <!-- Tournaments Table -->
+      <h2>📋 All Tournaments</h2>
+      <table id="tournamentTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Sport</th>
+            <th>Dates</th>
+            <th>Venue</th>
+            <th>Fee</th>
+            <th>Teams</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <!-- No Tournaments Message -->
+      <div id="noTournaments" style="display: none; text-align: center; padding: 40px;">
+        <p>No tournaments found. Create your first tournament above!</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Tournament Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>✏️ Edit Tournament</h2>
+        <button class="modal-close" onclick="closeEditModal()">&times;</button>
+      </div>
+      <form id="editTournamentForm">
+        <input type="hidden" id="editTournamentId">
+        <div class="form-group">
+          <label for="editTournamentName">Tournament Name</label>
+          <input type="text" id="editTournamentName" required>
+        </div>
+        <div class="form-group">
+          <label for="editSportType">Sport Type</label>
+          <select id="editSportType" required>
+            <option value="Cricket">Cricket</option>
+            <option value="Football">Football</option>
+            <option value="Basketball">Basketball</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editStartDate">Start Date</label>
+          <input type="date" id="editStartDate" required>
+        </div>
+        <div class="form-group">
+          <label for="editEndDate">End Date</label>
+          <input type="date" id="editEndDate" required>
+        </div>
+        <div class="form-group">
+          <label for="editVenue">Venue</label>
+          <input type="text" id="editVenue" required>
+        </div>
+        <div class="form-group">
+          <label for="editMaxTeams">Max Teams</label>
+          <input type="number" id="editMaxTeams" required>
+        </div>
+        <div class="form-group">
+          <label for="editEntryFee">Entry Fee (₹)</label>
+          <input type="number" id="editEntryFee">
+        </div>
+        <div class="form-buttons">
+          <button type="submit" class="btn btn-success">💾 Save Changes</button>
+          <button type="button" class="btn btn-danger" onclick="closeEditModal()">❌ Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Data management
+    const dataKeys = {
+      TOURNAMENTS: 'tournaments',
+      REGISTRATIONS: 'tournamentRegistrations'
+    };
+
+    let tournaments = JSON.parse(localStorage.getItem(dataKeys.TOURNAMENTS)) || [];
+    let currentEditId = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeData();
+      renderTable();
+      updateStats();
+      setupEventListeners();
+    });
+
+    function initializeData() {
+      if (!localStorage.getItem(dataKeys.TOURNAMENTS)) {
+        localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(dataKeys.REGISTRATIONS)) {
+        localStorage.setItem(dataKeys.REGISTRATIONS, JSON.stringify([]));
+      }
+    }
+
+    function setupEventListeners() {
+      // Fee toggle
+      document.getElementById('feeToggle').addEventListener('change', function() {
+        document.getElementById('feeSection').style.display = this.checked ? 'grid' : 'none';
+        if (!this.checked) {
+          document.getElementById('entryFee').value = '';
+        }
+      });
+
+      // Form submission
+      document.getElementById('tournamentForm').addEventListener('submit', handleFormSubmit);
+      document.getElementById('editTournamentForm').addEventListener('submit', handleEditFormSubmit);
+
+      // Search and filters
+      document.getElementById('searchTournaments').addEventListener('input', renderTable);
+      document.getElementById('statusFilter').addEventListener('change', renderTable);
+      document.getElementById('sportFilter').addEventListener('change', renderTable);
+
+      // Date validation
+      document.getElementById('startDate').addEventListener('change', validateDates);
+      document.getElementById('endDate').addEventListener('change', validateDates);
+    }
+
+    function validateDates() {
+      const startDate = new Date(document.getElementById('startDate').value);
+      const endDate = new Date(document.getElementById('endDate').value);
+      
+      if (startDate && endDate && startDate > endDate) {
+        alert('End date cannot be before start date!');
+        document.getElementById('endDate').value = '';
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+
+      const tournament = {
+        id: Date.now(),
+        name: form.tournamentName.value,
+        sport: form.sportType.value,
+        startDate: form.startDate.value,
+        endDate: form.endDate.value,
+        registrationDeadline: form.registrationDeadline.value,
+        maxTeams: parseInt(form.maxTeams.value),
+        teamSize: form.teamSize.value ? parseInt(form.teamSize.value) : null,
+        venue: form.venue.value,
+        contactPerson: form.contactPerson.value,
+        contactPhone: form.contactPhone.value,
+        hasFee: document.getElementById('feeToggle').checked,
+        entryFee: document.getElementById('feeToggle').checked ? parseInt(form.entryFee.value) : 0,
+        feeDescription: form.feeDescription.value,
+        description: form.description.value,
+        rules: form.rules.value,
+        prizes: form.prizes.value,
+        status: 'upcoming',
+        createdAt: new Date().toISOString(),
+        registeredTeams: 0
+      };
+
+      tournaments.push(tournament);
+      localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(tournaments));
+
+      renderTable();
+      updateStats();
+      form.reset();
+      document.getElementById('feeSection').style.display = 'none';
+      document.getElementById('feeToggle').checked = false;
+      
+      alert('✅ Tournament added successfully!');
+    }
+
+    function handleEditFormSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+
+      const tournamentIndex = tournaments.findIndex(t => t.id === currentEditId);
+      if (tournamentIndex !== -1) {
+        tournaments[tournamentIndex] = {
+          ...tournaments[tournamentIndex],
+          name: form.editTournamentName.value,
+          sport: form.editSportType.value,
+          startDate: form.editStartDate.value,
+          endDate: form.editEndDate.value,
+          venue: form.editVenue.value,
+          maxTeams: parseInt(form.editMaxTeams.value),
+          entryFee: parseInt(form.editEntryFee.value) || 0
+        };
+
+        localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(tournaments));
+        renderTable();
+        updateStats();
+        closeEditModal();
+        alert('✅ Tournament updated successfully!');
+      }
+    }
+
+    function renderTable() {
+      const tableBody = document.querySelector('#tournamentTable tbody');
+      const noTournaments = document.getElementById('noTournaments');
+      const searchTerm = document.getElementById('searchTournaments').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const sportFilter = document.getElementById('sportFilter').value;
+
+      let filteredTournaments = tournaments.filter(tournament => {
+        const matchesSearch = tournament.name.toLowerCase().includes(searchTerm) ||
+                            tournament.sport.toLowerCase().includes(searchTerm);
+        const matchesStatus = statusFilter === 'all' || tournament.status === statusFilter;
+        const matchesSport = sportFilter === 'all' || tournament.sport === sportFilter;
+        
+        return matchesSearch && matchesStatus && matchesSport;
+      });
+
+      if (filteredTournaments.length === 0) {
+        tableBody.innerHTML = '';
+        noTournaments.style.display = 'block';
+        return;
+      }
+
+      noTournaments.style.display = 'none';
+      tableBody.innerHTML = filteredTournaments.map(tournament => {
+        const statusClass = `status-${tournament.status}`;
+        return `
+          <tr>
+            <td><strong>${tournament.name}</strong></td>
+            <td>${tournament.sport}</td>
+            <td>${formatDate(tournament.startDate)} - ${formatDate(tournament.endDate)}</td>
+            <td>${tournament.venue}</td>
+            <td>${tournament.hasFee ? `₹${tournament.entryFee}` : 'Free'}</td>
+            <td>${tournament.registeredTeams}/${tournament.maxTeams}</td>
+            <td><span class="status ${statusClass}">${tournament.status}</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="action-btn edit-btn" onclick="openEditModal(${tournament.id})">✏️</button>
+                <button class="action-btn delete-btn" onclick="deleteTournament(${tournament.id})">🗑️</button>
+                <button class="action-btn view-btn" onclick="viewTournament(${tournament.id})">👁️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateStats() {
+      const now = new Date();
+      const total = tournaments.length;
+      const active = tournaments.filter(t => t.status === 'active').length;
+      const upcoming = tournaments.filter(t => t.status === 'upcoming').length;
+      
+      document.getElementById('totalTournaments').textContent = total;
+      document.getElementById('activeTournaments').textContent = active;
+      document.getElementById('upcomingTournaments').textContent = upcoming;
+      
+      // Calculate total registrations
+      const registrations = JSON.parse(localStorage.getItem(dataKeys.REGISTRATIONS)) || [];
+      document.getElementById('totalRegistrations').textContent = registrations.length;
+    }
+
+    function openEditModal(tournamentId) {
+      const tournament = tournaments.find(t => t.id === tournamentId);
+      if (tournament) {
+        currentEditId = tournamentId;
+        document.getElementById('editTournamentId').value = tournamentId;
+        document.getElementById('editTournamentName').value = tournament.name;
+        document.getElementById('editSportType').value = tournament.sport;
+        document.getElementById('editStartDate').value = tournament.startDate;
+        document.getElementById('editEndDate').value = tournament.endDate;
+        document.getElementById('editVenue').value = tournament.venue;
+        document.getElementById('editMaxTeams').value = tournament.maxTeams;
+        document.getElementById('editEntryFee').value = tournament.entryFee;
+        document.getElementById('editModal').style.display = 'flex';
+      }
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+      currentEditId = null;
+    }
+
+    function deleteTournament(tournamentId) {
+      if (confirm('Are you sure you want to delete this tournament? This action cannot be undone.')) {
+        tournaments = tournaments.filter(t => t.id !== tournamentId);
+        localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(tournaments));
+        renderTable();
+        updateStats();
+        alert('✅ Tournament deleted successfully!');
+      }
+    }
+
+    function viewTournament(tournamentId) {
+      // Redirect to tournament details page or show in modal
+      alert(`Viewing tournament ${tournamentId}. This would show detailed view.`);
+    }
+
+    function clearFilters() {
+      document.getElementById('searchTournaments').value = '';
+      document.getElementById('statusFilter').value = 'all';
+      document.getElementById('sportFilter').value = 'all';
+      renderTable();
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('en-IN');
+    }
+
+    // Auto-update tournament status based on dates
+    function updateTournamentStatuses() {
+      const now = new Date();
+      tournaments.forEach(tournament => {
+        const startDate = new Date(tournament.startDate);
+        const endDate = new Date(tournament.endDate);
+        
+        if (now > endDate) {
+          tournament.status = 'completed';
+        } else if (now >= startDate && now <= endDate) {
+          tournament.status = 'active';
+        } else {
+          tournament.status = 'upcoming';
+        }
+      });
+      localStorage.setItem(dataKeys.TOURNAMENTS, JSON.stringify(tournaments));
+    }
+
+    // Update statuses every minute
+    setInterval(updateTournamentStatuses, 60000);
+    updateTournamentStatuses(); // Initial update
+  </script>
+</body>
+</html>

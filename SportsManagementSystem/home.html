@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sports Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    /* Reset & Global */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      color: #fff;
+      background: url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1920&q=100')
+        no-repeat center center/cover;
+      height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: -1;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 60px;
+      background: linear-gradient(90deg, #000000 0%, #000000 50%, #000000 100%);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo img {
+      height: 80px;
+      width: 400px;
+      margin-right: 0;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-links li a {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .nav-links li a:hover {
+      color: #00b894;
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, #1e90ff, #00b894);
+      padding: 8px 18px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(90deg, #00b894, #1e90ff);
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 10%;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-content {
+      max-width: 700px;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+
+    .hero-content h2 {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+    }
+
+    .hero-content span {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+    }
+
+    .hero-content p {
+      font-size: 1rem;
+      margin-bottom: 25px;
+      color: #ddd;
+    }
+
+    .hero-btn {
+      background: linear-gradient(90deg, #1e90ff, #00b894);
+      padding: 12px 28px;
+      border-radius: 30px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .hero-btn:hover {
+      background: linear-gradient(90deg, #00b894, #1e90ff);
+      transform: scale(1.05);
+    }
+
+    /* Upcoming Matches */
+    .matches {
+      background: rgba(0, 0, 0, 0.75);
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .matches h2 {
+      font-size: 1.8rem;
+      margin-bottom: 30px;
+      color: #00b894;
+    }
+
+    .match-cards {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .match-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 20px;
+      width: 300px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: 0.3s;
+    }
+
+    .match-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .match-card h3 {
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .match-card p {
+      color: #ddd;
+      font-size: 0.9rem;
+    }
+
+    /* Highlights */
+    .highlights {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 70px 20px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .highlights h2 {
+      font-size: 1.8rem;
+      color: #00b894;
+      margin-bottom: 10px;
+    }
+
+    .highlights p {
+      color: #ccc;
+      margin-bottom: 40px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      padding: 0 5%;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.1);
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-5px);
+    }
+
+    /* Admissions Banner */
+    .admissions-banner {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      padding: 4rem 5%;
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .admissions-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .admissions-banner h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      font-weight: 300;
+      line-height: 1.3;
+      letter-spacing: 1px;
+    }
+
+    .admissions-banner h3 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      font-weight: 600;
+      color: #00b894;
+    }
+
+    .register-btn {
+      display: inline-block;
+      background: linear-gradient(90deg, #1e90ff, #00b894);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+    }
+
+    .register-btn:hover {
+      background: transparent;
+      border-color: #00b894;
+      color: #00b894;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .hero-content h2 {
+        font-size: 1.8rem;
+      }
+      .match-cards {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <img src="E:\FEWD Proj\homepage\nittelogo.png" alt="Nitte Logo">
+    </div>
+    <ul class="nav-links">
+      <li><a href="E:\FEWD Proj\homepage\index.html">Home</a></li>
+      <li><a href="#">Teams</a></li>
+      <li><a href="#">Events</a></li>
+      <li><a href="#">Contact</a></li>
+  <li><a href="E:\FEWD Proj\Login\admin\login.html" class="btn-login">Login</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2><span>SPORTS MANAGEMENT SYSTEM</span></h2>
+      <p>Organize, manage, and track your teams, events, and player performance — all in one place.</p>
+<a href="login.html" class="hero-btn">Get Started</a>
+    </div>
+  </section>
+
+  <!-- Upcoming Matches Section -->
+  <section class="matches">
+    <h2 >🏆 Upcoming Matches</h2>
+    <div class="match-cards">
+      <div class="match-card">
+        <h3>⚽ Football: Tigers vs Eagles</h3>
+        <p>Date: 10 Nov 2025 | Time: 6:30 PM | Stadium: City Arena</p>
+      </div>
+      <div class="match-card">
+        <h3>🏀 Basketball: Hawks vs Bulls</h3>
+        <p>Date: 12 Nov 2025 | Time: 4:00 PM | Court: National Sports Hall</p>
+      </div>
+      <div class="match-card">
+        <h3>🏏 Cricket: Lions vs Panthers</h3>
+        <p>Date: 14 Nov 2025 | Time: 3:30 PM | Ground: Central Field</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights Section -->
+  <section class="highlights">
+    <h2 style="font-family:'Courier New', Courier, monospace ;">🏅 Sports Highlights</h2>
+    <p>Catch the most thrilling moments, team victories, and sports achievements!</p>
+  
+    <div class="gallery">
+      <div class="gallery-item"><img src="https://nitte.edu.in/img/facilities/playground/3.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/img/facilities/playground/1.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/img/facilities/playground/4.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/nmit/img/sports/throwball2.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/nmit/img/sports/hockey1.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/nmit/img/sports/basketball5.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/nmit/img/sports/volleyball2.jpg"></div>
+      <div class="gallery-item"><img src="https://nitte.edu.in/nmit/img/sports/handball1.jpg"></div>
+    </div>
+  </section>
+
+  <!-- Admissions Banner -->
+  <section class="admissions-banner">
+    <div class="admissions-content">
+      <h2>Join the Future of Sports</h2>
+      <h3>Registration Open 2025!</h3>
+<a href="E:\FEWD Proj\Login\admin\login.html" class="register-btn">Register Now</a>
+    </div>
+  </section>
+
+</body>
+</html>

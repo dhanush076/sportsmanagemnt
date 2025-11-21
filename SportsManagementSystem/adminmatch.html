@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Matches | Admin</title>
+  <link rel="stylesheet" href="adminmatch.css">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: #f5f7fb;
+    }
+    .container {
+      display: flex;
+    }
+    .sidebar {
+      width: 220px;
+      background: #1f2937;
+      color: white;
+      height: 100vh;
+      padding: 20px;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .sidebar li {
+      padding: 10px;
+      margin: 5px 0;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .sidebar li.active, .sidebar li:hover {
+      background: #2563eb;
+    }
+    main {
+      flex: 1;
+      padding: 30px;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: calc(100% - 20px);
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #2563eb;
+      color: white;
+    }
+    .player-box {
+      background: #f0f4ff;
+      padding: 10px;
+      margin: 5px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>🏆 Sports Admin</h2>
+      <ul>
+        <li class="active">⚽ Manage Matches</li>
+        <li><a href="viewmatch.html" style="color:white;text-decoration:none;">📋 View Matches</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <h1>⚙️ Manage Matches</h1>
+
+      <form id="matchForm">
+        <input type="text" id="matchName" placeholder="Match Name (e.g., India vs Australia)" required>
+        <input type="date" id="matchDate" required>
+        <input type="time" id="matchTime" required>
+        <input type="text" id="venue" placeholder="Venue" required>
+
+        <h3>👥 Add Players</h3>
+        <div id="playerList"></div>
+        <button type="button" id="addPlayerBtn">➕ Add Player</button><br><br>
+
+        <button type="submit">✅ Save Match</button>
+      </form>
+
+      <h2>📋 Saved Matches</h2>
+      <table id="matchTable">
+        <thead>
+          <tr>
+            <th>Match</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Venue</th>
+            <th>Players</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+  </div>
+
+  <script>
+    const matchForm = document.getElementById("matchForm");
+    const addPlayerBtn = document.getElementById("addPlayerBtn");
+    const playerListDiv = document.getElementById("playerList");
+    const matchTableBody = document.querySelector("#matchTable tbody");
+
+    let players = [];
+    let matches = JSON.parse(localStorage.getItem("matches")) || [];
+
+    function renderPlayers() {
+      playerListDiv.innerHTML = "";
+      players.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.classList.add("player-box");
+        div.innerHTML = `
+          <span>${p.name}</span>
+          <select onchange="updateRole(${i}, this.value)">
+            <option value="Player" ${p.role === "Player" ? "selected" : ""}>Player</option>
+            <option value="Captain" ${p.role === "Captain" ? "selected" : ""}>Captain</option>
+            <option value="Vice-Captain" ${p.role === "Vice-Captain" ? "selected" : ""}>Vice-Captain</option>
+            <option value="Wicket Keeper" ${p.role === "Wicket Keeper" ? "selected" : ""}>Wicket Keeper</option>
+          </select>
+          <button type="button" onclick="removePlayer(${i})">❌</button>
+        `;
+        playerListDiv.appendChild(div);
+      });
+    }
+
+    function removePlayer(index) {
+      players.splice(index, 1);
+      renderPlayers();
+    }
+
+    function updateRole(index, newRole) {
+      players[index].role = newRole;
+    }
+
+    addPlayerBtn.addEventListener("click", () => {
+      const name = prompt("Enter player name:");
+      if (name) {
+        players.push({ name, role: "Player" });
+        renderPlayers();
+      }
+    });
+
+    matchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const match = {
+        matchName: matchForm.matchName.value,
+        matchDate: matchForm.matchDate.value,
+        matchTime: matchForm.matchTime.value,
+        venue: matchForm.venue.value,
+        players
+      };
+
+      matches.push(match);
+      localStorage.setItem("matches", JSON.stringify(matches));
+      renderMatchTable();
+
+      alert("✅ Match saved successfully!");
+      matchForm.reset();
+      players = [];
+      renderPlayers();
+    });
+
+    function renderMatchTable() {
+      matchTableBody.innerHTML = "";
+      matches.forEach((match) => {
+        const tr = document.createElement("tr");
+        const playerList = match.players ? match.players.map(p => `${p.name} (${p.role})`).join(", ") : "No players";
+        tr.innerHTML = `
+          <td>${match.matchName}</td>
+          <td>${match.matchDate}</td>
+          <td>${match.matchTime}</td>
+          <td>${match.venue}</td>
+          <td>${playerList}</td>
+        `;
+        matchTableBody.appendChild(tr);
+      });
+    }
+
+    renderMatchTable();
+  </script>
+</body>
+</html>

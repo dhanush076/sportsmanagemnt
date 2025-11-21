@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - View Tournament Registrations</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    :root {
+      --primary: #1a3a8f;
+      --primary-dark: #0f2563;
+      --secondary: #e63946;
+      --success: #2a9d8f;
+      --warning: #e9c46a;
+      --danger: #e63946;
+      --dark: #1d3557;
+      --light: #f1faee;
+      --gray: #6c757d;
+      --gray-light: #e9ecef;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: var(--dark);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 25px 0;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0 20px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      flex-grow: 1;
+    }
+
+    .sidebar li {
+      padding: 14px 25px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      border-left: 4px solid transparent;
+    }
+
+    .sidebar li:hover {
+      background-color: rgba(26, 58, 143, 0.1);
+      padding-left: 30px;
+    }
+
+    .sidebar li.active {
+      background-color: rgba(26, 58, 143, 0.15);
+      border-left: 4px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .sidebar a {
+      color: var(--dark);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .sidebar .logout {
+      margin-top: auto;
+      border-top: 1px solid var(--gray-light);
+      padding-top: 20px;
+    }
+
+    /* Font Awesome Icons */
+    .sidebar i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .container { 
+      max-width: 1200px; 
+      margin: auto;
+    }
+
+    h1 { 
+      text-align:center; 
+      color: var(--primary); 
+      margin-bottom: 30px;
+      font-size: 2.2rem;
+    }
+
+    .tournament-card { 
+      background: white; 
+      padding: 20px; 
+      margin: 15px 0; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-left: 4px solid var(--primary);
+    }
+
+    table { 
+      width:100%; 
+      border-collapse: collapse; 
+      margin-top:10px; 
+    }
+
+    th, td { 
+      border:1px solid #ddd; 
+      padding:12px; 
+      text-align:center; 
+    }
+
+    th { 
+      background: var(--primary); 
+      color:white; 
+    }
+
+    button { 
+      padding:8px 15px; 
+      border:none; 
+      color:white; 
+      border-radius:5px; 
+      cursor:pointer; 
+      margin: 5px;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+
+    button:hover { 
+      opacity: 0.9;
+    }
+
+    .team-table { 
+      display:none; 
+      margin-top:10px; 
+      background:#f0f4ff; 
+      padding:10px; 
+      border-radius:6px;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      margin: 0 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      border: none;
+      color: white;
+    }
+
+    .edit-btn {
+      background-color: #f59e0b;
+    }
+
+    .edit-btn:hover {
+      background-color: #d97706;
+    }
+
+    .delete-btn {
+      background-color: #ef4444;
+    }
+
+    .delete-btn:hover {
+      background-color: #dc2626;
+    }
+
+    .approve-btn {
+      background-color: #10b981;
+    }
+
+    .approve-btn:hover {
+      background-color: #059669;
+    }
+
+    .reject-btn {
+      background-color: #ef4444;
+    }
+
+    .reject-btn:hover {
+      background-color: #dc2626;
+    }
+
+    .search-container {
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .search-box {
+      padding: 10px 15px;
+      width: 300px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 25px;
+      border-radius: 12px;
+      width: 500px;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-content h3 {
+      margin-bottom: 20px;
+      color: var(--primary);
+      font-size: 1.4rem;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .player-form-group {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .player-form-group h4 {
+      margin-bottom: 10px;
+      color: #374151;
+      font-size: 1rem;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 25px;
+      gap: 10px;
+    }
+
+    .cancel-btn {
+      background-color: #6b7280;
+      margin-right: 0;
+    }
+
+    .cancel-btn:hover {
+      background-color: #4b5563;
+    }
+
+    .save-btn {
+      background-color: #10b981;
+    }
+
+    .save-btn:hover {
+      background-color: #059669;
+    }
+
+    .back-btn {
+      background-color: #6b7280;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn:hover {
+      background-color: #4b5563;
+    }
+
+    .view-details-btn {
+      background-color: #8b5cf6;
+    }
+
+    .view-details-btn:hover {
+      background-color: #7c3aed;
+    }
+
+    .view-teams-btn {
+      background-color: var(--primary);
+    }
+
+    .view-teams-btn:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .team-details {
+      background-color: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      display: none;
+      border: 1px solid #e5e7eb;
+    }
+
+    .player-card {
+      background-color: white;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border-left: 3px solid #8b5cf6;
+    }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-left: 10px;
+    }
+
+    .status-badge.pending {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .status-badge.approved {
+      background: #10b981;
+      color: white;
+    }
+
+    .status-badge.rejected {
+      background: #ef4444;
+      color: white;
+    }
+
+    .team-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .sidebar ul {
+        display: flex;
+        overflow-x: auto;
+        padding: 0 10px;
+      }
+      
+      .sidebar li {
+        white-space: nowrap;
+        margin: 0 5px;
+        border-radius: 8px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+      }
+      
+      .sidebar li.active {
+        border-left: none;
+        border-bottom: 3px solid var(--primary);
+      }
+      
+      .main-content {
+        padding: 20px;
+      }
+      
+      .search-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .search-box {
+        width: 100%;
+      }
+      
+      .team-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .team-header > div {
+        margin-top: 10px;
+      }
+      
+      .team-title {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Menu -->
+  <aside class="sidebar">
+    <h2><i class="fas fa-tachometer-alt"></i> Sports Admin</h2>
+    <ul>
+      <li><a href="admin_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+      <li><a href="admin_matches.html"><i class="fas fa-futbol"></i> Manage Matches</a></li>
+      <li><a href="manage_players.html"><i class="fas fa-users"></i> Manage Players</a></li>
+      <li><a href="viewmatchadmin.html"><i class="fas fa-people-group"></i> Manage Teams</a></li>
+      <li class="active"><a href="#"><i class="fas fa-trophy"></i> Tournament Registrations</a></li>
+      <li><a href="admin_create_match_view.html"><i class="fas fa-table"></i> Match Table</a></li>
+      <li><a href="admin_view_teams.html"><i class="fas fa-user-check"></i> Registered Players</a></li>
+      <li><a href="#"><i class="fas fa-chart-bar"></i> Reports & Analytics</a></li>
+      <li class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <h1><i class="fas fa-trophy"></i> Tournament Registrations</h1>
+      
+      <!-- Main page with tournament list -->
+      <div id="mainPage">
+        <div id="tournamentContainer"></div>
+      </div>
+      
+      <!-- Team details page (hidden by default) -->
+      <div id="teamDetailsPage" style="display: none;">
+        <button id="backBtn" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Tournaments</button>
+        <div class="search-container">
+          <h2 id="tournamentTitle"></h2>
+          <input type="text" id="searchInput" class="search-box" placeholder="Search teams or players...">
+        </div>
+        <div id="teamsContainer"></div>
+      </div>
+    </div>
+
+    <!-- Edit Team Modal -->
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <h3>Edit Team Details</h3>
+        <form id="editForm">
+          <div class="form-group">
+            <label for="editTeamName">Team Name</label>
+            <input type="text" id="editTeamName" required>
+          </div>
+          <div id="editPlayersContainer"></div>
+          <div class="modal-buttons">
+            <button type="button" id="cancelEdit" class="cancel-btn">Cancel</button>
+            <button type="submit" class="save-btn">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM elements
+    const tournamentContainer = document.getElementById("tournamentContainer");
+    const mainPage = document.getElementById("mainPage");
+    const teamDetailsPage = document.getElementById("teamDetailsPage");
+    const backBtn = document.getElementById("backBtn");
+    const tournamentTitle = document.getElementById("tournamentTitle");
+    const searchInput = document.getElementById("searchInput");
+    const teamsContainer = document.getElementById("teamsContainer");
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+    const editTeamName = document.getElementById("editTeamName");
+    const editPlayersContainer = document.getElementById("editPlayersContainer");
+    const cancelEdit = document.getElementById("cancelEdit");
+
+    // Data from localStorage
+    const tournaments = JSON.parse(localStorage.getItem("tournaments")) || [];
+    let joinedTeams = JSON.parse(localStorage.getItem("joinedTeams")) || [];
+
+    // Initialize teams with status if not exists
+    joinedTeams = joinedTeams.map(team => {
+      if (!team.status) {
+        team.status = 'pending';
+      }
+      return team;
+    });
+    localStorage.setItem("joinedTeams", JSON.stringify(joinedTeams));
+
+    // State variables
+    let currentTournament = null;
+    let currentTeamIndex = null;
+    let filteredTeams = [];
+
+    // Render tournaments on main page
+    function renderTournaments() {
+      tournamentContainer.innerHTML = "";
+      tournaments.forEach((tournament, tIndex) => {
+        const card = document.createElement("div");
+        card.classList.add("tournament-card");
+
+        // Get teams for this tournament
+        const teams = joinedTeams.filter(team => team.tournament === tournament.name);
+        const approvedTeams = teams.filter(team => team.status === 'approved').length;
+        const pendingTeams = teams.filter(team => team.status === 'pending').length;
+
+        card.innerHTML = `
+          <h2>${tournament.name} (${tournament.type})</h2>
+          <p><i class="fas fa-calendar"></i> ${tournament.start} - ${tournament.end}</p>
+          <p><i class="fas fa-money-bill"></i> Entry Fee: ₹${tournament.fee}</p>
+          <p><i class="fas fa-users"></i> Max Teams: ${tournament.teams}</p>
+          <p><i class="fas fa-map-marker-alt"></i> Venue: ${tournament.venue}</p>
+          <p><i class="fas fa-check-circle" style="color: #10b981;"></i> Approved: ${approvedTeams} | <i class="fas fa-clock" style="color: #f59e0b;"></i> Pending: ${pendingTeams}</p>
+          <button class="view-teams-btn"><i class="fas fa-eye"></i> View Registered Teams (${teams.length})</button>
+        `;
+
+        tournamentContainer.appendChild(card);
+
+        const viewBtn = card.querySelector(".view-teams-btn");
+
+        viewBtn.addEventListener("click", () => {
+          currentTournament = tournament.name;
+          showTeamDetailsPage();
+        });
+      });
+    }
+
+    // Show team details page
+    function showTeamDetailsPage() {
+      mainPage.style.display = "none";
+      teamDetailsPage.style.display = "block";
+      tournamentTitle.textContent = `Teams for ${currentTournament}`;
+      renderTeams();
+    }
+
+    // Render teams on team details page
+    function renderTeams() {
+      teamsContainer.innerHTML = "";
+      const teams = joinedTeams.filter(team => team.tournament === currentTournament);
+      filteredTeams = [...teams];
+      
+      if (teams.length === 0) {
+        teamsContainer.innerHTML = "<p>No teams registered for this tournament yet.</p>";
+        return;
+      }
+      
+      teams.forEach((team, index) => {
+        const teamCard = document.createElement("div");
+        teamCard.classList.add("tournament-card");
+        
+        teamCard.innerHTML = `
+          <div class="team-header">
+            <div class="team-title">
+              <h3>${team.teamName}</h3>
+              <span class="status-badge ${team.status}">${team.status.toUpperCase()}</span>
+            </div>
+            <div>
+              <button class="view-details-btn action-btn" data-index="${index}"><i class="fas fa-eye"></i> Details</button>
+              <button class="approve-btn action-btn" data-index="${index}"><i class="fas fa-check"></i> Approve</button>
+              <button class="reject-btn action-btn" data-index="${index}"><i class="fas fa-times"></i> Reject</button>
+              <button class="edit-btn action-btn" data-index="${index}"><i class="fas fa-edit"></i> Edit</button>
+              <button class="delete-btn action-btn" data-index="${index}"><i class="fas fa-trash"></i> Delete</button>
+            </div>
+          </div>
+          <div class="team-details" id="details-${index}">
+            <h4><i class="fas fa-users"></i> Players:</h4>
+            ${team.players.map(player => `
+              <div class="player-card">
+                <p><strong><i class="fas fa-user"></i> Name:</strong> ${player.name}</p>
+                <p><strong><i class="fas fa-tag"></i> Role:</strong> ${player.role}</p>
+                <p><strong><i class="fas fa-graduation-cap"></i> Class:</strong> ${player.class}-${player.branch}</p>
+                <p><strong><i class="fas fa-calendar-alt"></i> Year:</strong> ${player.year}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        
+        teamsContainer.appendChild(teamCard);
+        
+        // Add event listeners
+        const viewDetailsBtn = teamCard.querySelector('.view-details-btn');
+        const approveBtn = teamCard.querySelector('.approve-btn');
+        const rejectBtn = teamCard.querySelector('.reject-btn');
+        const editBtn = teamCard.querySelector('.edit-btn');
+        const deleteBtn = teamCard.querySelector('.delete-btn');
+        
+        viewDetailsBtn.addEventListener('click', () => {
+          const detailsDiv = document.getElementById(`details-${index}`);
+          detailsDiv.style.display = detailsDiv.style.display === 'block' ? 'none' : 'block';
+        });
+        
+        approveBtn.addEventListener('click', () => {
+          approveTeam(index);
+        });
+        
+        rejectBtn.addEventListener('click', () => {
+          rejectTeam(index);
+        });
+        
+        editBtn.addEventListener('click', () => {
+          openEditModal(index);
+        });
+        
+        deleteBtn.addEventListener('click', () => {
+          if (confirm(`Are you sure you want to delete team "${team.teamName}"?`)) {
+            deleteTeam(index);
+          }
+        });
+      });
+    }
+
+    // Approve team
+    function approveTeam(teamIndex) {
+      const tournamentTeams = joinedTeams.filter(team => team.tournament === currentTournament);
+      const globalIndex = joinedTeams.indexOf(tournamentTeams[teamIndex]);
+      
+      if (globalIndex !== -1) {
+        joinedTeams[globalIndex].status = 'approved';
+        localStorage.setItem("joinedTeams", JSON.stringify(joinedTeams));
+        renderTeams();
+        alert(`✅ Team "${joinedTeams[globalIndex].teamName}" has been approved!`);
+      }
+    }
+
+    // Reject team
+    function rejectTeam(teamIndex) {
+      const tournamentTeams = joinedTeams.filter(team => team.tournament === currentTournament);
+      const globalIndex = joinedTeams.indexOf(tournamentTeams[teamIndex]);
+      
+      if (globalIndex !== -1) {
+        joinedTeams[globalIndex].status = 'rejected';
+        localStorage.setItem("joinedTeams", JSON.stringify(joinedTeams));
+        renderTeams();
+        alert(`❌ Team "${joinedTeams[globalIndex].teamName}" has been rejected!`);
+      }
+    }
+
+    // Open edit modal
+    function openEditModal(teamIndex) {
+      const team = joinedTeams.find(t => t.tournament === currentTournament && 
+        joinedTeams.indexOf(t) === teamIndex);
+      
+      if (!team) return;
+      
+      currentTeamIndex = teamIndex;
+      editTeamName.value = team.teamName;
+      
+      // Create player inputs
+      editPlayersContainer.innerHTML = '';
+      team.players.forEach((player, index) => {
+        const playerDiv = document.createElement('div');
+        playerDiv.classList.add('form-group');
+        playerDiv.innerHTML = `
+          <h4>Player ${index + 1}</h4>
+          <label>Name</label>
+          <input type="text" value="${player.name}" data-player-index="${index}" data-field="name" required>
+          <label>Role</label>
+          <input type="text" value="${player.role}" data-player-index="${index}" data-field="role" required>
+          <label>Class</label>
+          <input type="text" value="${player.class}" data-player-index="${index}" data-field="class" required>
+          <label>Branch</label>
+          <input type="text" value="${player.branch}" data-player-index="${index}" data-field="branch" required>
+          <label>Year</label>
+          <input type="number" value="${player.year}" data-player-index="${index}" data-field="year" min="1" max="4" required>
+        `;
+        editPlayersContainer.appendChild(playerDiv);
+      });
+      
+      editModal.style.display = 'flex';
+    }
+
+    // Delete team
+    function deleteTeam(teamIndex) {
+      const tournamentTeams = joinedTeams.filter(team => team.tournament === currentTournament);
+      const globalIndex = joinedTeams.indexOf(tournamentTeams[teamIndex]);
+      
+      if (globalIndex !== -1) {
+        joinedTeams.splice(globalIndex, 1);
+        localStorage.setItem("joinedTeams", JSON.stringify(joinedTeams));
+        renderTeams();
+      }
+    }
+
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+      const searchTerm = this.value.toLowerCase();
+      const teams = joinedTeams.filter(team => team.tournament === currentTournament);
+      
+      if (searchTerm === '') {
+        filteredTeams = [...teams];
+      } else {
+        filteredTeams = teams.filter(team => 
+          team.teamName.toLowerCase().includes(searchTerm) ||
+          team.players.some(player => 
+            player.name.toLowerCase().includes(searchTerm) ||
+            player.role.toLowerCase().includes(searchTerm) ||
+            player.class.toLowerCase().includes(searchTerm) ||
+            player.branch.toLowerCase().includes(searchTerm)
+          )
+        );
+      }
+      
+      renderFilteredTeams();
+    });
+
+    // Render filtered teams
+    function renderFilteredTeams() {
+      teamsContainer.innerHTML = "";
+      
+      if (filteredTeams.length === 0) {
+        teamsContainer.innerHTML = "<p>No teams match your search.</p>";
+        return;
+      }
+      
+      filteredTeams.forEach((team, index) => {
+        const originalIndex = joinedTeams.findIndex(t => 
+          t.tournament === currentTournament && 
+          t.teamName === team.teamName
+        );
+        
+        const teamCard = document.createElement("div");
+        teamCard.classList.add("tournament-card");
+        
+        teamCard.innerHTML = `
+          <div class="team-header">
+            <div class="team-title">
+              <h3>${team.teamName}</h3>
+              <span class="status-badge ${team.status}">${team.status.toUpperCase()}</span>
+            </div>
+            <div>
+              <button class="view-details-btn action-btn" data-index="${originalIndex}"><i class="fas fa-eye"></i> Details</button>
+              <button class="approve-btn action-btn" data-index="${originalIndex}"><i class="fas fa-check"></i> Approve</button>
+              <button class="reject-btn action-btn" data-index="${originalIndex}"><i class="fas fa-times"></i> Reject</button>
+              <button class="edit-btn action-btn" data-index="${originalIndex}"><i class="fas fa-edit"></i> Edit</button>
+              <button class="delete-btn action-btn" data-index="${originalIndex}"><i class="fas fa-trash"></i> Delete</button>
+            </div>
+          </div>
+          <div class="team-details" id="details-${originalIndex}">
+            <h4><i class="fas fa-users"></i> Players:</h4>
+            ${team.players.map(player => `
+              <div class="player-card">
+                <p><strong><i class="fas fa-user"></i> Name:</strong> ${player.name}</p>
+                <p><strong><i class="fas fa-tag"></i> Role:</strong> ${player.role}</p>
+                <p><strong><i class="fas fa-graduation-cap"></i> Class:</strong> ${player.class}-${player.branch}</p>
+                <p><strong><i class="fas fa-calendar-alt"></i> Year:</strong> ${player.year}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        
+        teamsContainer.appendChild(teamCard);
+        
+        // Add event listeners
+        const viewDetailsBtn = teamCard.querySelector('.view-details-btn');
+        const approveBtn = teamCard.querySelector('.approve-btn');
+        const rejectBtn = teamCard.querySelector('.reject-btn');
+        const editBtn = teamCard.querySelector('.edit-btn');
+        const deleteBtn = teamCard.querySelector('.delete-btn');
+        
+        viewDetailsBtn.addEventListener('click', () => {
+          const detailsDiv = document.getElementById(`details-${originalIndex}`);
+          detailsDiv.style.display = detailsDiv.style.display === 'block' ? 'none' : 'block';
+        });
+        
+        approveBtn.addEventListener('click', () => {
+          approveTeam(originalIndex);
+        });
+        
+        rejectBtn.addEventListener('click', () => {
+          rejectTeam(originalIndex);
+        });
+        
+        editBtn.addEventListener('click', () => {
+          openEditModal(originalIndex);
+        });
+        
+        deleteBtn.addEventListener('click', () => {
+          if (confirm(`Are you sure you want to delete team "${team.teamName}"?`)) {
+            deleteTeam(originalIndex);
+          }
+        });
+      });
+    }
+
+    // Event listeners
+    backBtn.addEventListener('click', () => {
+      teamDetailsPage.style.display = "none";
+      mainPage.style.display = "block";
+      currentTournament = null;
+      searchInput.value = "";
+    });
+
+    editForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const tournamentTeams = joinedTeams.filter(team => team.tournament === currentTournament);
+      const globalIndex = joinedTeams.indexOf(tournamentTeams[currentTeamIndex]);
+      
+      if (globalIndex !== -1) {
+        // Update team name
+        joinedTeams[globalIndex].teamName = editTeamName.value;
+        
+        // Update player details
+        const playerInputs = editPlayersContainer.querySelectorAll('input');
+        playerInputs.forEach(input => {
+          const playerIndex = input.getAttribute('data-player-index');
+          const field = input.getAttribute('data-field');
+          joinedTeams[globalIndex].players[playerIndex][field] = input.value;
+        });
+        
+        localStorage.setItem("joinedTeams", JSON.stringify(joinedTeams));
+        editModal.style.display = 'none';
+        renderTeams();
+      }
+    });
+
+    cancelEdit.addEventListener('click', () => {
+      editModal.style.display = 'none';
+    });
+
+    // Logout function
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = 'login.html';
+      }
+    }
+
+    // Initialize the page
+    renderTournaments();
+  </script>
+</body>
+</html>

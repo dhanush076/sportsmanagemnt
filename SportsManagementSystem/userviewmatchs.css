@@ -1,0 +1,82 @@
+body {
+  font-family: "Poppins", sans-serif;
+  background: #f2f6ff;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  background: #002984;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.match-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  margin: 15px;
+  padding: 20px;
+  width: 90%;
+  max-width: 700px;
+  transition: transform 0.2s;
+}
+
+.match-card:hover {
+  transform: scale(1.02);
+}
+
+.match-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.match-header h2 {
+  margin: 0;
+  color: #002984;
+}
+
+.match-details {
+  margin-top: 10px;
+  color: #444;
+}
+
+.players-list {
+  margin-top: 15px;
+  background: #f8f9ff;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.player {
+  display: inline-block;
+  margin: 5px 10px;
+  background: #e0e7ff;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+button {
+  background: #002984;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #3949ab;
+}

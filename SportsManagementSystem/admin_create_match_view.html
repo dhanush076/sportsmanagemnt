@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Matches - Admin</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1f2937;
+      --light: #f8fafc;
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+      --live: #dc2626;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(135deg, var(--dark) 0%, #374151 100%);
+      color: white;
+      padding: 25px 0;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-btn-small {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 2px;
+}
+
+.status-btn-small.live {
+  background: var(--live);
+  color: white;
+}
+
+.status-btn-small.upcoming {
+  background: var(--primary);
+  color: white;
+}
+
+.status-btn-small.completed {
+  background: var(--success);
+  color: white;
+}
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0 20px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 14px 25px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .sidebar li:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding-left: 30px;
+    }
+
+    .sidebar li.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-left: 4px solid var(--primary);
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Main Content Styles */
+    main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin-bottom: 25px;
+      font-size: 2rem;
+    }
+
+    /* Header Actions */
+    .header-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    /* Status Management */
+    .status-management {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .status-management h3 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .quick-status-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .status-btn.live {
+      background: var(--live);
+      color: white;
+    }
+    /* Sidebar Styles */
+.sidebar {
+  width: 260px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 25px 0;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 0 20px;
+  color: #1a3a8f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sidebar ul {
+  list-style: none;
+  flex-grow: 1;
+}
+
+.sidebar li {
+  padding: 14px 25px;
+  margin: 5px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  border-left: 4px solid transparent;
+}
+
+.sidebar li:hover {
+  background-color: rgba(26, 58, 143, 0.1);
+  padding-left: 30px;
+}
+
+.sidebar li.active {
+  background-color: rgba(26, 58, 143, 0.15);
+  border-left: 4px solid #1a3a8f;
+  color: #1a3a8f;
+}
+
+.sidebar a {
+  color: #1d3557;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.sidebar .logout {
+  margin-top: auto;
+  border-top: 1px solid #e9ecef;
+  padding-top: 20px;
+}
+
+/* Font Awesome Icons */
+.sidebar i {
+  width: 20px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+  }
+  
+  .sidebar ul {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 10px;
+  }
+  
+  .sidebar li {
+    white-space: nowrap;
+    margin: 0 5px;
+    border-radius: 8px;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  
+  .sidebar li.active {
+    border-left: none;
+    border-bottom: 3px solid #1a3a8f;
+  }
+}
+
+    .status-btn.upcoming {
+      background: var(--primary);
+      color: white;
+    }
+
+    .status-btn.completed {
+      background: var(--success);
+      color: white;
+    }
+
+    .status-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    /* Filters */
+    .match-filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      background: white;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .filter-btn:hover:not(.active) {
+      background: var(--light);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+    }
+
+    .btn-warning {
+      background-color: var(--warning);
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background-color: #d97706;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-outline {
+      background-color: white;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--light);
+    }
+
+    /* Match Table */
+    .matches-table-container {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-bottom: 30px;
+      overflow-x: auto;
+    }
+
+    .matches-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .matches-table th,
+    .matches-table td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .matches-table th {
+      background: var(--light);
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .matches-table tr:hover {
+      background: var(--light);
+    }
+
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-upcoming {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+    }
+
+    .status-live {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--live);
+    }
+
+    .status-completed {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .match-teams {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .team-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--primary);
+      font-size: 0.8rem;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .edit-btn {
+      background: var(--warning);
+      color: white;
+    }
+
+    .delete-btn {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      display: none;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      padding: 20px 25px;
+      border-bottom: 1px solid var(--gray-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    .modal-body {
+      padding: 25px;
+    }
+
+    .modal-footer {
+      padding: 20px 25px;
+      border-top: 1px solid var(--gray-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: var(--gray-light);
+    }
+
+    .empty-state h3 {
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      color: var(--gray);
+      max-width: 400px;
+      margin: 0 auto 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        height: auto;
+      }
+      
+      .sidebar ul {
+        display: flex;
+        overflow-x: auto;
+        padding: 0 10px;
+      }
+      
+      .sidebar li {
+        white-space: nowrap;
+        margin: 0 5px;
+        border-radius: 8px;
+      }
+      
+      main {
+        padding: 20px;
+      }
+      
+      .header-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .search-box {
+        max-width: none;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .matches-table {
+        font-size: 0.9rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .quick-status-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2><i class="fas fa-tachometer-alt"></i> Sports Admin</h2>
+      <ul>
+        <li class="active"><i class="fas fa-home"></i> Dashboard</li>
+        <li><a href="admin_matches.html"><i class="fas fa-futbol"></i> Manage Matches</a></li>
+        <li><a href="manage_players.html"><i class="fas fa-users"></i> Manage Players</a></li>
+        <li><a href="viewmatchadmin.html"><i class="fas fa-people-group"></i> Manage Teams</a></li>
+        <li><a href="admin_tournament.html"><i class="fas fa-trophy"></i> Tournaments</a></li>
+        <li><a href="admin_create_match_view.html"><i class="fas fa-table"></i> Match Table</a></li>
+        <li><a href="admin_view_teams.html"><i class="fas fa-user-check"></i> Registered Players</a></li>
+        <li><a href="#"><i class="fas fa-chart-bar"></i> Reports & Analytics</a></li>
+        <li class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+      </ul>
+    </aside>
+
+    <main>
+      <h1>⚽ Manage Matches</h1>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search matches by team or tournament...">
+          <button class="btn btn-primary" onclick="searchMatches()">🔍 Search</button>
+        </div>
+        <div>
+          <button class="btn btn-warning" onclick="createTestMatch()">➕ Test Match</button>
+          <button class="btn btn-success" onclick="window.location.href='admin_create_match.html'">
+            ➕ Create Match
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Status Management -->
+      <div class="status-management">
+        <h3>🚀 Quick Status Management</h3>
+        <div class="quick-status-buttons">
+          <button class="status-btn live" onclick="setAllMatchesStatus('live')">🟢 Set All as LIVE</button>
+          <button class="status-btn upcoming" onclick="setAllMatchesStatus('upcoming')">⏰ Set All as UPCOMING</button>
+          <button class="status-btn completed" onclick="setAllMatchesStatus('completed')">✅ Set All as COMPLETED</button>
+        </div>
+      </div>
+
+      <!-- Match Filters -->
+      <div class="match-filters">
+        <button class="filter-btn active" data-filter="all">All Matches</button>
+        <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+        <button class="filter-btn" data-filter="live">Live</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="cricket">Cricket</button>
+        <button class="filter-btn" data-filter="football">Football</button>
+      </div>
+
+      <!-- Matches Table -->
+      <div class="matches-table-container">
+        <table class="matches-table">
+          <thead>
+            <tr>
+              <th>Match</th>
+              <th>Tournament</th>
+              <th>Date & Time</th>
+              <th>Venue</th>
+              <th>Sport</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="matchesTableBody">
+            <!-- Matches will be loaded here dynamically -->
+          </tbody>
+        </table>
+        
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">⚽</div>
+          <h3>No matches found</h3>
+          <p>There are currently no matches available. Create a new match to get started.</p>
+          <button class="btn btn-primary" onclick="createTestMatch()">➕ Create Test Match</button>
+          <button class="btn btn-success" onclick="window.location.href='admin_create_match.html'">
+            ➕ Create New Match
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Match Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Match Status</h2>
+        <button class="close-btn" onclick="closeEditModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editMatchForm">
+          <input type="hidden" id="editMatchId">
+          
+          <div class="form-group">
+            <label for="editMatchStatus">Match Status</label>
+            <select id="editMatchStatus" required>
+              <option value="upcoming">Upcoming</option>
+              <option value="live">Live</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editMatchDate">Match Date</label>
+              <input type="date" id="editMatchDate" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="editMatchTime">Match Time</label>
+              <input type="time" id="editMatchTime" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editMatchVenue">Venue</label>
+            <input type="text" id="editMatchVenue" required>
+          </div>
+
+          <div class="form-group">
+            <label for="editMatchDescription">Match Description</label>
+            <textarea id="editMatchDescription" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveMatchChanges()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Confirm Delete</h2>
+        <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete this match? This action cannot be undone.</p>
+        <p><strong id="deleteMatchName"></strong></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Delete Match</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data keys for localStorage
+    const dataKeys = {
+      MATCHES: 'matches',
+      TOURNAMENTS: 'tournaments'
+    };
+
+    let matches = [];
+    let tournaments = [];
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🔄 Page loaded - loading data...');
+      loadAllData();
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          currentFilter = this.dataset.filter;
+          filterAndRenderMatches();
+        });
+      });
+
+      // Search input
+      document.getElementById('searchInput').addEventListener('input', function() {
+        currentSearch = this.value.toLowerCase();
+        filterAndRenderMatches();
+      });
+
+      // Enter key for search
+      document.getElementById('searchInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          searchMatches();
+        }
+      });
+    }
+
+    function loadAllData() {
+      console.log('🔍 Loading data from localStorage...');
+      
+      // Load matches
+      const storedMatches = localStorage.getItem(dataKeys.MATCHES);
+      console.log('📦 Raw matches data:', storedMatches);
+      
+      matches = JSON.parse(storedMatches) || [];
+      console.log('✅ Parsed matches:', matches);
+      console.log('🔢 Number of matches:', matches.length);
+
+      // Load tournaments for reference
+      tournaments = JSON.parse(localStorage.getItem(dataKeys.TOURNAMENTS)) || [];
+      
+      filterAndRenderMatches();
+    }
+
+    // NEW: Set all matches to specific status
+    function setAllMatchesStatus(status) {
+      if (matches.length === 0) {
+        alert('❌ No matches available to update!');
+        return;
+      }
+
+      if (confirm(`Are you sure you want to set ALL ${matches.length} matches to ${status.toUpperCase()}?`)) {
+        matches.forEach(match => {
+          match.status = status;
+        });
+        
+        localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+        filterAndRenderMatches();
+        alert(`✅ All ${matches.length} matches set to ${status.toUpperCase()}!`);
+      }
+    }
+
+    function createTestMatch() {
+      console.log('🧪 Creating test match...');
+      
+      const testMatch = {
+        id: Date.now(),
+        matchName: "Test Match - CS vs IT",
+        tournamentId: 1,
+        date: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString().split('T')[0],
+        time: "16:00",
+        venue: "Test Sports Ground",
+        team1: "Computer Science",
+        team2: "Information Technology",
+        team1PlayingXI: [
+          { name: "Test Player 1", role: "Batsman", playing: true },
+          { name: "Test Player 2", role: "Bowler", playing: true },
+          { name: "Test Player 3", role: "All-rounder", playing: true }
+        ],
+        team2PlayingXI: [
+          { name: "Test Player 4", role: "Batsman", playing: true },
+          { name: "Test Player 5", role: "Bowler", playing: true },
+          { name: "Test Player 6", role: "All-rounder", playing: true }
+        ],
+        format: "T20",
+        sport: "Cricket",
+        description: "This is a test match to verify the system is working.",
+        status: "upcoming",
+        conditions: {
+          pitch: "Test pitch conditions",
+          weather: "Sunny and clear",
+          humidity: "50%",
+          wind: "Light breeze"
+        },
+        createdAt: new Date().toISOString()
+      };
+      
+      matches.push(testMatch);
+      localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+      
+      console.log('✅ Test match created and saved!');
+      filterAndRenderMatches();
+      alert('✅ Test match created successfully! Check the table below.');
+    }
+
+    function filterAndRenderMatches() {
+      let filteredMatches = matches;
+
+      // Apply search filter
+      if (currentSearch) {
+        filteredMatches = filteredMatches.filter(match => 
+          (match.matchName && match.matchName.toLowerCase().includes(currentSearch)) ||
+          (match.team1 && match.team1.toLowerCase().includes(currentSearch)) ||
+          (match.team2 && match.team2.toLowerCase().includes(currentSearch)) ||
+          (getTournamentName(match.tournamentId) || '').toLowerCase().includes(currentSearch)
+        );
+      }
+
+      // Apply status/sport filter
+      if (currentFilter !== 'all') {
+        if (['upcoming', 'live', 'completed'].includes(currentFilter)) {
+          filteredMatches = filteredMatches.filter(match => match.status === currentFilter);
+        } else if (['cricket', 'football'].includes(currentFilter)) {
+          filteredMatches = filteredMatches.filter(match => match.sport.toLowerCase() === currentFilter);
+        }
+      }
+
+      renderMatchesTable(filteredMatches);
+    }
+
+    function getTournamentName(tournamentId) {
+      const tournament = tournaments.find(t => t.id == tournamentId);
+      return tournament ? tournament.name : 'No Tournament';
+    }
+
+    function renderMatchesTable(matchesToRender) {
+      const tableBody = document.getElementById('matchesTableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      console.log('🎯 Rendering matches:', matchesToRender.length);
+
+      if (matchesToRender.length === 0) {
+        tableBody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      tableBody.innerHTML = matchesToRender.map(match => {
+        const matchDateTime = new Date(`${match.date}T${match.time}`);
+        const tournamentName = getTournamentName(match.tournamentId);
+        
+        return `
+          <tr>
+            <td>
+              <div class="match-teams">
+                <div class="team-logo">${match.team1 ? match.team1.substring(0, 2) : 'T1'}</div>
+                <div>
+                  <div><strong>${match.team1 || 'Team 1'}</strong> vs <strong>${match.team2 || 'Team 2'}</strong></div>
+                  <small style="color: var(--gray);">${match.matchName || 'Match'}</small>
+                </div>
+              </div>
+            </td>
+            <td>${tournamentName}</td>
+            <td>
+              <div>${matchDateTime.toLocaleDateString()}</div>
+              <small style="color: var(--gray);">${match.time}</small>
+            </td>
+            <td>${match.venue || 'TBD'}</td>
+            <td>${match.sport || 'Cricket'}</td>
+            <td>
+              <span class="status-badge status-${match.status || 'upcoming'}">${(match.status || 'upcoming').toUpperCase()}</span>
+            </td>
+           <td>
+  <div class="action-buttons">
+    <button class="status-btn-small live" onclick="setMatchStatus(${match.id}, 'live')">🟢 Live</button>
+    <button class="status-btn-small upcoming" onclick="setMatchStatus(${match.id}, 'upcoming')">⏰ Upcoming</button>
+    <button class="status-btn-small completed" onclick="setMatchStatus(${match.id}, 'completed')">✅ Completed</button>
+    <button class="action-btn delete-btn" onclick="openDeleteModal(${match.id})">🗑️ Delete</button>
+  </div>
+</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function searchMatches() {
+      currentSearch = document.getElementById('searchInput').value.toLowerCase();
+      filterAndRenderMatches();
+    }
+
+    function setMatchStatus(matchId, status) {
+  const matchIndex = matches.findIndex(m => m.id === matchId);
+  if (matchIndex === -1) return;
+  
+  matches[matchIndex].status = status;
+  localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+  filterAndRenderMatches();
+  alert(`✅ Match status set to ${status.toUpperCase()}!`);
+}
+
+    function openEditModal(matchId) {
+      const match = matches.find(m => m.id === matchId);
+      if (!match) return;
+
+      document.getElementById('editMatchId').value = match.id;
+      document.getElementById('editMatchStatus').value = match.status || 'upcoming';
+      document.getElementById('editMatchDate').value = match.date;
+      document.getElementById('editMatchTime').value = match.time;
+      document.getElementById('editMatchVenue').value = match.venue || '';
+      document.getElementById('editMatchDescription').value = match.description || '';
+
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    function saveMatchChanges() {
+      const matchId = parseInt(document.getElementById('editMatchId').value);
+      const matchIndex = matches.findIndex(m => m.id === matchId);
+      
+      if (matchIndex === -1) {
+        alert('❌ Match not found!');
+        return;
+      }
+
+      matches[matchIndex] = {
+        ...matches[matchIndex],
+        status: document.getElementById('editMatchStatus').value,
+        date: document.getElementById('editMatchDate').value,
+        time: document.getElementById('editMatchTime').value,
+        venue: document.getElementById('editMatchVenue').value,
+        description: document.getElementById('editMatchDescription').value
+      };
+
+      localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+      filterAndRenderMatches();
+      closeEditModal();
+      alert('✅ Match updated successfully!');
+    }
+
+    function openDeleteModal(matchId) {
+      const match = matches.find(m => m.id === matchId);
+      if (!match) {
+        alert('❌ Match not found!');
+        return;
+      }
+
+      document.getElementById('deleteMatchName').textContent = `${match.team1} vs ${match.team2}`;
+      document.getElementById('deleteModal').dataset.matchId = matchId;
+      document.getElementById('deleteModal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').style.display = 'none';
+    }
+
+    function confirmDelete() {
+      const matchId = parseInt(document.getElementById('deleteModal').dataset.matchId);
+      const matchIndex = matches.findIndex(m => m.id === matchId);
+      
+      if (matchIndex === -1) {
+        alert('❌ Match not found!');
+        closeDeleteModal();
+        return;
+      }
+      
+      // Remove the match from array
+      matches.splice(matchIndex, 1);
+      localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+      
+      filterAndRenderMatches();
+      closeDeleteModal();
+      alert('✅ Match deleted successfully!');
+    }
+
+    // Auto-update match status based on time
+    function updateMatchStatuses() {
+      const now = new Date();
+      let needsUpdate = false;
+
+      matches.forEach(match => {
+        const matchDateTime = new Date(`${match.date}T${match.time}`);
+        
+        if (match.status === 'upcoming' && matchDateTime <= now) {
+          match.status = 'live';
+          needsUpdate = true;
+        } else if (match.status === 'live' && matchDateTime <= new Date(now.getTime() - 4 * 60 * 60 * 1000)) {
+          match.status = 'completed';
+          needsUpdate = true;
+        }
+      });
+
+      if (needsUpdate) {
+        localStorage.setItem(dataKeys.MATCHES, JSON.stringify(matches));
+        filterAndRenderMatches();
+      }
+    }
+
+    // Update statuses every minute
+    setInterval(updateMatchStatuses, 60000);
+    updateMatchStatuses(); // Run once on load
+  </script>
+</body>
+</html>
